@@ -18,13 +18,13 @@ const TOOLS = [
   { id: 'polisher', name: 'Polisseuse', ico: '✨', base: false, lvl: 5, cost: 900, r: 54, eff: { tarnish: .4 }, snd: [1100, 1], col: '#b0e0a0' },
 ];
 const SETS = [
-  { name: 'Le port', ids: ['lantern', 'oilcan', 'lifebuoy', 'compass', 'woodlantern', 'binocular', 'megaphone'], bonus: 'Outils 15 % plus efficaces', key: 'tool' },
-  { name: 'La maison', ids: ['jug', 'pot', 'milk', 'watering', 'brasspot', 'kettle', 'mantel', 'oillamp'], bonus: 'Visiteurs +30 %', key: 'visit' },
-  { name: 'Petits trésors', ids: ['glasses', 'loupe', 'lighter', 'vase', 'watch2', 'watch'], bonus: 'XP +25 %', key: 'xp' },
-  { name: 'Enfance', ids: ['duck', 'gnome', 'elephant', 'ukulele', 'chest'], bonus: 'Ventes +15 %', key: 'sell' },
-  { name: 'Son et image', ids: ['cassette', 'boombox', 'camera', 'tv', 'cine', 'projector'], bonus: 'Commandes +25 %', key: 'order' },
-  { name: 'L\'établi', ids: ['paintcan', 'drill', 'plane', 'blowtorch', 'flashlight', 'multimeter'], bonus: 'Pourboires x1,5', key: 'visit2' },
-  { name: 'Le cabinet des curiosités', ids: ['whale', 'horse', 'microscope', 'register'], bonus: 'XP +20 %', key: 'xp2' },
+  { name: 'Le port', ids: ['lantern', 'oilcan', 'lifebuoy', 'compass', 'woodlantern', 'binocular', 'megaphone', 'thermos', 'signal', 'shark', 'ray'], bonus: 'Outils 15 % plus efficaces', key: 'tool' },
+  { name: 'La maison', ids: ['jug', 'pot', 'milk', 'watering', 'brasspot', 'kettle', 'mantel', 'oillamp', 'plate', 'stoneware', 'brasspan', 'vasebleu'], bonus: 'Visiteurs +30 %', key: 'visit' },
+  { name: 'Petits trésors', ids: ['glasses', 'loupe', 'lighter', 'vase', 'vase3', 'watch2', 'watch'], bonus: 'XP +25 %', key: 'xp' },
+  { name: 'Enfance', ids: ['duck', 'gnome', 'elephant', 'mousetrap', 'dartboard', 'chess', 'ukulele', 'chest'], bonus: 'Ventes +15 %', key: 'sell' },
+  { name: 'Son et image', ids: ['cassette', 'boombox', 'camera', 'tv', 'walkman', 'cine', 'projector'], bonus: 'Commandes +25 %', key: 'order' },
+  { name: 'L\'établi', ids: ['paintcan', 'drill', 'plane', 'blowtorch', 'flashlight', 'multimeter', 'wrench', 'hammer', 'oiltin', 'jerrycan', 'toolbox', 'ammo'], bonus: 'Pourboires x1,5', key: 'visit2' },
+  { name: 'Le cabinet des curiosités', ids: ['whale', 'horse', 'microscope', 'register', 'horsehead', 'lion', 'sconce'], bonus: 'XP +20 %', key: 'xp2' },
 ];
 const CLIENTS = ['Mme Rose', 'M. Kervella', 'Le Musée de la Marine', 'Odette, antiquaire', 'Un collectionneur pressé', 'Le café du port', 'Mlle Le Bihan', 'M. Morel'];
 const STAR_MULT = [1, 1, 1.5, 2.2];
@@ -753,7 +753,7 @@ function drawWorkshop() {
   const im = BG.atelier; if (!im.complete || !im.naturalWidth) { im.onload = drawWorkshop; x.fillStyle = '#3a2c20'; x.fillRect(0, 0, w, h); return; }
   // le bord de l'établi (48 % de la photo) passe un peu au-dessus de la base de l'objet
   const k = Math.max(w / im.width, h / im.height), ih = im.height * k, bench = h / 2 + (470 - 256) * vw.s;
-  const top = Math.min(0, Math.max(h - ih, bench - ih * .62)); x.drawImage(im, (w - im.width * k) / 2, top, im.width * k, ih);
+  const top = Math.min(0, Math.max(h - ih, bench - ih * .66)); x.drawImage(im, (w - im.width * k) / 2, top, im.width * k, ih);
 }
 const ro = new ResizeObserver(resize); ro.observe(cv);
 const scale = () => vw.s * vw.z;

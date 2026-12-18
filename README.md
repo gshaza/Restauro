@@ -76,3 +76,8 @@ Sons enregistrés par outil et musique douce, 20 objets puis plus, des lieux du 
 - Nettoyage un peu plus facile (TOUGH [.42, .36, .31, .27]).
 - Accueil animé : une peau de chamois nettoie la montre en boucle, éclats, titre doré qui miroite.
 - Atelier redessiné : mur en plâtre patiné, lambris, fenêtre à carreaux, panneau perforé avec les vrais outils, bocaux, établi en bois veiné, lampe suspendue et lumière chaude.
+
+## Nouveautés v14
+
+- Accueil et atelier entièrement en 3D réaliste, rendus d'un seul tenant : mur de briques, étagère garnie d'objets, lampe d'atelier, établi en bois (plus de mélange photo et dessin).
+- 22 nouveaux objets 3D en HD (64 au total) : statues en bronze, vase bleu et blanc, jeu d'échecs, baladeur, lampe de signal, caisse à outils, etc.
