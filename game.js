@@ -1,0 +1,785 @@
+// Restauro : boucle de jeu, économie, progression, musée.
+{
+const OBJ = window.RESTAURO_OBJECTS, byId = id => OBJ.find(o => o.id === id);
+const S = 512;
+const LAYERS = ['chips', 'rust', 'tarnish', 'grease', 'dirt', 'dust']; // de bas en haut
+const LNAME = { dirt: 'Boue', rust: 'Rouille', chips: 'Peinture', tarnish: 'Ternissure', grease: 'Graisse', dust: 'Poussière', foam: 'Mousse' };
+const LCOL = { dirt: '#6b5a3c', rust: '#a8571e', chips: '#9aa3ab', tarnish: '#7f8a6a', grease: '#2e2a22', dust: '#cfc8ba', foam: '#bfe3f7' };
+const TOOLS = [
+  { id: 'blower', name: 'Soufflette', base: true, r: 62, eff: { dust: .45 }, snd: [700, .8], col: '#8fd0ff', help: 'Soufflette : chasse la poussière d\'un geste large.' },
+  { id: 'brush', name: 'Brosse', base: true, r: 30, eff: { dirt: .5, dust: .3 }, snd: [900, 1], col: '#c8a46a' },
+  { id: 'foam', name: 'Mousse', base: true, r: 36, eff: {}, snd: [300, .5], col: '#ffffff', help: 'Mousse : étale-la sur la graisse, elle la dissout toute seule. Rince ensuite au spray.' },
+  { id: 'spray', name: 'Spray d\'eau', base: true, r: 42, eff: { foam: .55, dirt: .12, dust: .3 }, snd: [3800, .7], col: '#5cc8ff', help: 'Spray : rince la mousse et la saleté dissoute.' },
+  { id: 'sander', name: 'Ponceuse', base: true, r: 24, eff: { rust: .2, dirt: .15 }, snd: [2600, 1.2], col: '#d9a740' },
+  { id: 'paint', name: 'Pinceau', base: true, r: 20, eff: { chips: .32 }, snd: [500, .4], col: '#c33b2e' },
+  { id: 'cloth', name: 'Chiffon', base: true, r: 38, eff: { tarnish: .13, dust: .2 }, snd: [1500, .5], col: '#e8e0d0' },
+  { id: 'karcher', name: 'Karcher', base: false, lvl: 2, cost: 250, r: 54, eff: { dirt: 1, foam: 1, dust: .8, grease: .12 }, snd: [400, 1.5], col: '#f0c330' },
+  { id: 'airbrush', name: 'Aérographe', base: false, lvl: 3, cost: 450, r: 44, eff: { chips: .7 }, snd: [3200, .6], col: '#5cc8ff' },
+  { id: 'orbital', name: 'Ponceuse orbitale', base: false, lvl: 4, cost: 650, r: 40, eff: { rust: .42, dirt: .3 }, snd: [1800, 1.4], col: '#ff8a3d' },
+  { id: 'polisher', name: 'Polisseuse', base: false, lvl: 5, cost: 900, r: 54, eff: { tarnish: .4 }, snd: [1100, 1], col: '#b0e0a0' },
+];
+const SETS = [
+  { name: 'Enfance', ids: ['car', 'robot'], bonus: 'Ventes +15 %', key: 'sell' },
+  { name: 'La maison', ids: ['teapot', 'clock', 'lantern'], bonus: 'Visiteurs +30 %', key: 'visit' },
+  { name: 'Le port', ids: ['plaque', 'helmet'], bonus: 'Outils +15 % plus efficaces', key: 'tool' },
+  { name: 'Son et image', ids: ['radio', 'camera', 'gramophone'], bonus: 'Commandes +25 %', key: 'order' },
+];
+const HALLS = [{ name: 'Salle du port', ids: ['plaque', 'helmet', 'lantern', 'clock'] }, { name: 'Salle des jouets', ids: ['car', 'robot'] }, { name: 'Salon d\'autrefois', ids: ['teapot', 'radio', 'camera', 'gramophone'] }];
+const CLIENTS = ['Mme Rose', 'M. Kervella', 'Le Musée de la Marine', 'Odette, antiquaire', 'Un collectionneur pressé', 'Le café du port', 'Mlle Le Bihan', 'M. Morel'];
+const STAR_MULT = [1, 1, 1.5, 2.2];
+const TIER_LVL = [1, 3, 5, 8];
+const xpNeed = l => Math.round(40 * Math.pow(l, 1.5));
+
+// ---------- état ----------
+const KEY = 'restauro-v3';
+const fresh = () => ({ coins: 60, xp: 0, lvl: 1, tools: { blower: 1, brush: 1, foam: 1, spray: 1, sander: 1, paint: 1, cloth: 1 }, inv: [], museum: {}, orders: [], offers: [], job: null, lastSeen: Date.now(), tip: 0, pend: 0, seen: {}, firstFree: true });
+let st = fresh();
+function load() { try { const s = JSON.parse(localStorage.getItem(KEY) || localStorage.getItem('restauro-v2') || 'null'); if (s) { st = Object.assign(fresh(), s); st.tools = Object.assign(fresh().tools, s.tools); if (st.job && !Array.isArray(st.job.saved)) { delete st.job.saved; delete st.job.init; } } } catch (e) {} }
+function save() { st.lastSeen = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
+load();
+const hot = window.claude?.hot;
+if (hot?.data?.st) st = Object.assign(fresh(), hot.data.st);
+hot?.snapshot?.(() => ({ st }));
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = n => Math.floor(n).toLocaleString('fr-FR');
+const stars = n => '★'.repeat(n) + '<span style="opacity:.25">' + '★'.repeat(3 - n) + '</span>';
+let toastT;
+function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), 2400); }
+const setDone = k => SETS.find(s => s.key === k && s.ids.every(id => st.museum[id]));
+const bonus = k => setDone(k) ? { sell: 1.15, visit: 1.3, tool: 1.15, order: 1.25 }[k] : 1;
+
+// ---------- hasard reproductible ----------
+const rng = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+// ---------- génération d'une instance sale (recto + verso) ----------
+function mk(n = S) { const c = document.createElement('canvas'); c.width = c.height = n; return c; }
+function blobs(c, r, cols, n, rmin, rmax, a) {
+  const x = c.getContext('2d');
+  for (let i = 0; i < n; i++) {
+    const px = r() * S, py = r() * S, rad = rmin + r() * (rmax - rmin), col = cols[(r() * cols.length) | 0];
+    const g = x.createRadialGradient(px, py, 0, px, py, rad);
+    g.addColorStop(0, col + a); g.addColorStop(.7, col + a); g.addColorStop(1, col + '00');
+    x.fillStyle = g; x.beginPath(); x.arc(px, py, rad, 0, 7); x.fill();
+  }
+}
+function clip(c, mask) { const x = c.getContext('2d'); x.globalCompositeOperation = 'destination-in'; x.drawImage(mask, 0, 0); x.globalCompositeOperation = 'source-over'; }
+// champs de bruit partagés (256 x 256, répétables), calculés une seule fois
+const NR = 256;
+const FIELDS = (() => {
+  const mkField = (seed, base) => {
+    const r = rng(seed), lat = [];
+    const out = new Float32Array(NR * NR);
+    const octs = [[base, .5], [base * 2, .27], [base * 4, .15], [base * 8, .08]];
+    for (const [f] of octs) { const g = new Float32Array(f * f); for (let i = 0; i < g.length; i++) g[i] = r(); lat.push(g); }
+    const sm = t => t * t * (3 - 2 * t);
+    for (let y = 0; y < NR; y++) for (let x = 0; x < NR; x++) {
+      let v = 0;
+      octs.forEach(([f, a], o) => {
+        const g = lat[o], fx = x / NR * f, fy = y / NR * f, xi = Math.floor(fx), yi = Math.floor(fy), tx = sm(fx - xi), ty = sm(fy - yi);
+        const x0 = xi % f, x1 = (xi + 1) % f, y0 = yi % f, y1 = (yi + 1) % f;
+        const a0 = g[y0 * f + x0] + (g[y0 * f + x1] - g[y0 * f + x0]) * tx, a1 = g[y1 * f + x0] + (g[y1 * f + x1] - g[y1 * f + x0]) * tx;
+        v += (a0 + (a1 - a0) * ty) * a;
+      });
+      out[y * NR + x] = v;
+    }
+    return out;
+  };
+  return [mkField(11, 4), mkField(23, 6), mkField(37, 16)];
+})();
+const sstep = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+const mixc = (c1, c2, t) => [c1[0] + (c2[0] - c1[0]) * t, c1[1] + (c2[1] - c1[1]) * t, c1[2] + (c2[2] - c1[2]) * t];
+// peint une couche de saleté à partir des bruits ; fn(n1, n2, n3, edge, top) -> [r, g, b, a] (a de 0 à 1)
+function paintLayer(target, mask, r, fn) {
+  const sm = mk(NR), sx = sm.getContext('2d', { willReadFrequently: true });
+  // profondeur dans l'objet (masque flouté) : faible près des bords
+  const bl = mk(NR), bx = bl.getContext('2d', { willReadFrequently: true });
+  bx.filter = 'blur(7px)'; bx.drawImage(mask, 0, 0, NR, NR); bx.filter = 'none';
+  const depth = bx.getImageData(0, 0, NR, NR).data;
+  const img = sx.createImageData(NR, NR), d = img.data;
+  const ox = (r() * NR) | 0, oy = (r() * NR) | 0, ox2 = (r() * NR) | 0, oy2 = (r() * NR) | 0;
+  const [F1, F2, F3] = FIELDS;
+  for (let y = 0; y < NR; y++) for (let x = 0; x < NR; x++) {
+    const i = y * NR + x;
+    const n1 = F1[((y + oy) & 255) * NR + ((x + ox) & 255)], n2 = F2[((y + oy2) & 255) * NR + ((x + ox2) & 255)], n3 = F3[((y + ox) & 255) * NR + ((x + oy2) & 255)];
+    const edge = 1 - depth[i * 4 + 3] / 255;
+    const c = fn(n1, n2, n3, edge, y / NR);
+    d[i * 4] = c[0]; d[i * 4 + 1] = c[1]; d[i * 4 + 2] = c[2]; d[i * 4 + 3] = Math.max(0, Math.min(1, c[3])) * 255;
+  }
+  sx.putImageData(img, 0, 0);
+  const tx = target.getContext('2d'); tx.imageSmoothingQuality = 'high'; tx.drawImage(sm, 0, 0, S, S);
+}
+function makeSide(o, r, back, hasFind) {
+  const clean = mk(), mask = mk(), L = {};
+  (back ? o.back : o.draw)(clean.getContext('2d'));
+  const m = mask.getContext('2d'); m.drawImage(clean, 0, 0); m.globalCompositeOperation = 'source-in'; m.fillStyle = '#000'; m.fillRect(0, 0, S, S); m.globalCompositeOperation = 'source-over';
+  const amt = k => o.layers[k] ? Math.min(1, o.layers[k] * (.8 + r() * .4)) : 0;
+  for (const k of LAYERS) L[k] = mk();
+  let a;
+  if ((a = amt('chips'))) {
+    const th = .74 - .1 * a, base = o.chip.match(/\w\w/g).map(h => parseInt(h, 16));
+    paintLayer(L.chips, mask, r, (n1, n2, n3, e) => {
+      const v = n3 * .7 + n1 * .3 + e * .12;
+      if (v < th) return [0, 0, 0, 0];
+      const rim = v < th + .025;
+      const c = rim ? mixc(base, [40, 34, 30], .55) : mixc(base, [255, 255, 255], (n2 - .5) * .3 + .05);
+      return [c[0], c[1], c[2], 1];
+    });
+    clip(L.chips, mask);
+  }
+  if ((a = amt('rust'))) {
+    const th = 1.02 - .42 * a;
+    paintLayer(L.rust, mask, r, (n1, n2, n3, e) => {
+      const v = n1 * .55 + e * .7 + n3 * .25;
+      const al = sstep(th, th + .14, v);
+      if (!al) return [0, 0, 0, 0];
+      let c = mixc([168, 87, 30], [110, 52, 18], sstep(.35, .7, n2));
+      if (n3 > .62) c = mixc(c, [70, 32, 12], .6);
+      if (n3 < .38) c = mixc(c, [200, 128, 60], .5);
+      return [c[0], c[1], c[2], al * .96];
+    });
+    const x = L.rust.getContext('2d');
+    for (let i = 0; i < 1400 * a; i++) { const px = r() * S, py = r() * S; x.fillStyle = r() < .5 ? 'rgba(60,26,8,.8)' : 'rgba(205,135,70,.7)'; x.fillRect(px, py, 1 + r() * 2.5, 1 + r() * 2.5); }
+    x.globalCompositeOperation = 'destination-in'; x.drawImage(L.rust, 0, 0); x.globalCompositeOperation = 'source-over';
+    clip(L.rust, mask);
+  }
+  if ((a = amt('tarnish'))) {
+    paintLayer(L.tarnish, mask, r, (n1, n2, n3, e) => {
+      let c = mixc([92, 110, 86], [136, 132, 102], n1);
+      if (n2 > .66) c = mixc(c, [80, 160, 140], sstep(.66, .8, n2) * .8);
+      return [c[0], c[1], c[2], (.45 + .4 * n1 + e * .2) * a];
+    });
+    clip(L.tarnish, mask);
+  }
+  if ((a = amt('grease'))) {
+    const th = .78 - .3 * a;
+    paintLayer(L.grease, mask, r, (n1, n2, n3, e, top) => {
+      const v = n2 * .75 + top * .25 + n3 * .15;
+      const al = sstep(th, th + .1, v);
+      if (!al) return [0, 0, 0, 0];
+      let c = mixc([46, 40, 32], [28, 24, 20], n1);
+      const gloss = Math.abs(n3 - .5) < .02 ? 1 : 0;
+      if (gloss) c = [150, 140, 120];
+      return [c[0], c[1], c[2], al * .93];
+    });
+    clip(L.grease, mask);
+  }
+  if ((a = amt('dirt'))) {
+    const th = .82 - .38 * a;
+    paintLayer(L.dirt, mask, r, (n1, n2, n3, e, top) => {
+      const v = n1 * .7 + top * .35 + e * .15 + n3 * .1;
+      const al = sstep(th, th + .08, v);
+      if (!al) return [0, 0, 0, 0];
+      let c = mixc([122, 104, 72], [74, 60, 40], sstep(.3, .7, n2));
+      if (n3 > .64) c = mixc(c, [52, 42, 28], .7);
+      if (Math.abs(n3 - .45) < .012) c = [44, 34, 22]; // fissures sèches
+      return [c[0], c[1], c[2], al];
+    });
+    const x = L.dirt.getContext('2d');
+    for (let i = 0; i < 1200; i++) { x.fillStyle = r() < .5 ? 'rgba(50,40,26,.9)' : 'rgba(150,132,96,.9)'; x.beginPath(); x.arc(r() * S, r() * S, .8 + r() * 2.2, 0, 7); x.fill(); }
+    x.globalCompositeOperation = 'destination-in'; x.drawImage(L.dirt, 0, 0); x.globalCompositeOperation = 'source-over';
+    clip(L.dirt, mask);
+  }
+  if ((a = amt('dust'))) {
+    paintLayer(L.dust, mask, r, (n1, n2, n3, e, top) => {
+      const c = mixc([214, 207, 194], [178, 170, 156], n2 * .8 + n3 * .2);
+      return [c[0], c[1], c[2], (.48 + .3 * n1 + (1 - top) * .22) * (.6 + .4 * a)];
+    });
+    const x = L.dust.getContext('2d');
+    for (let i = 0; i < 700; i++) { x.fillStyle = r() < .6 ? 'rgba(240,236,228,.8)' : 'rgba(150,142,128,.6)'; x.fillRect(r() * S, r() * S, 1 + r() * 2, 1 + r() * 2); }
+    // une trace de doigt dans la poussière
+    x.globalCompositeOperation = 'destination-out'; x.strokeStyle = 'rgba(0,0,0,.35)'; x.lineWidth = 10; x.lineCap = 'round';
+    const fx0 = 140 + r() * 200, fy0 = 160 + r() * 160; x.beginPath(); x.moveTo(fx0, fy0); x.quadraticCurveTo(fx0 + 40, fy0 + 10, fx0 + 70, fy0 + 40); x.stroke();
+    x.globalCompositeOperation = 'source-over';
+    clip(L.dust, mask);
+  }
+  const foam = mk();
+  let fx = 256, fy = 256; const md = m.getImageData(0, 0, S, S).data;
+  for (let t = 0; t < 200; t++) { const x = 60 + r() * 392 | 0, y = 60 + r() * 392 | 0; if (md[(y * S + x) * 4 + 3] > 200) { fx = x; fy = y; break; } }
+  return { clean, mask, L, foam, find: hasFind ? { x: fx, y: fy, found: false } : null };
+}
+function makeInstance(o, seed, frontOnly) {
+  const r = rng(seed * 7919 + 13), findBack = r() < .5;
+  const front = makeSide(o, r, false, !findBack);
+  return { sides: [front, frontOnly ? front : makeSide(o, r, true, findBack)], cur: 0 };
+}
+function composite(inst, size, side = 0) {
+  const sd = inst.sides[side], c = mk(size), x = c.getContext('2d'); x.scale(size / S, size / S);
+  x.drawImage(sd.clean, 0, 0); for (const k of LAYERS) x.drawImage(sd.L[k], 0, 0);
+  return c;
+}
+function thumb(canvas, id) { const x = canvas.getContext('2d'); x.clearRect(0, 0, canvas.width, canvas.height); x.save(); x.scale(canvas.width / S, canvas.height / S); byId(id).draw(x); x.restore(); }
+
+// ---------- audio ----------
+const snd = {
+  ac: null,
+  init() {
+    if (this.ac) { this.ac.resume?.(); return; }
+    try {
+      const ac = this.ac = new (window.AudioContext || window.webkitAudioContext)();
+      const b = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), d = b.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      const s = ac.createBufferSource(); s.buffer = b; s.loop = true;
+      this.f = ac.createBiquadFilter(); this.f.type = 'bandpass'; this.f.Q.value = 1.2;
+      this.g = ac.createGain(); this.g.gain.value = 0;
+      s.connect(this.f).connect(this.g).connect(ac.destination); s.start();
+    } catch (e) {}
+  },
+  set(v, hz) { if (!this.ac) return; const t = this.ac.currentTime; this.g.gain.setTargetAtTime(v, t, .04); this.f.frequency.setTargetAtTime(hz, t, .05); },
+  notes(n, type = 'sine', vol = .2) {
+    if (!this.ac) return; const t = this.ac.currentTime;
+    n.forEach((f, i) => { const o = this.ac.createOscillator(), g = this.ac.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(.0001, t + i * .08); g.gain.exponentialRampToValueAtTime(vol, t + i * .08 + .02); g.gain.exponentialRampToValueAtTime(.0001, t + i * .08 + .5); o.connect(g).connect(this.ac.destination); o.start(t + i * .08); o.stop(t + i * .08 + .55); });
+  },
+  coin() { this.notes([988, 1319], 'square', .06); },
+};
+const buzz = p => { try { navigator.vibrate?.(p); } catch (e) {} };
+
+// ---------- navigation ----------
+let view = 'atelier';
+function go(v) {
+  view = v;
+  document.querySelectorAll('.view').forEach(e => e.classList.toggle('on', e.id === 'v-' + v));
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.go === v));
+  render();
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) { snd.init(); go(b.dataset.go); } });
+
+// ---------- progression ----------
+function addXp(n) {
+  st.xp += n; let up = false;
+  while (st.xp >= xpNeed(st.lvl)) { st.xp -= xpNeed(st.lvl); st.lvl++; up = true; }
+  if (up) {
+    const unl = [];
+    TOOLS.forEach(t => { if (!t.base && t.lvl === st.lvl) unl.push(t.name); });
+    TIER_LVL.forEach((l, i) => { if (l === st.lvl) unl.push(OBJ.filter(o => o.tier === i).map(o => o.name).join(', ')); });
+    setTimeout(() => modal(`<h2>Niveau ${st.lvl} !</h2><p>Ton atelier gagne en renommée.</p>${unl.length ? '<p><b>Nouveau :</b> ' + esc(unl.join(' · ')) + '</p>' : ''}<div class="btns"><button class="big" data-close>Super</button></div>`), 400);
+    snd.notes([523, 659, 784, 1046, 1319]);
+  }
+}
+function hudTop() {
+  $('lvlN').textContent = st.lvl; $('xpBar').style.width = Math.min(100, st.xp / xpNeed(st.lvl) * 100) + '%';
+  $('coins').textContent = fmt(st.coins);
+  $('ordDot').classList.toggle('on', st.orders.some(o => st.inv.some(i => i.id === o.id && i.stars >= o.min)));
+}
+
+// ---------- offres de la brocante ----------
+function unlockedObjs() { return OBJ.filter(o => TIER_LVL[o.tier] <= st.lvl); }
+function newOffer() {
+  const list = unlockedObjs(), o = list[Math.floor(Math.random() * list.length)];
+  const r = Math.random(), s = r < .55 ? 1 : r < .87 ? 2 : 3;
+  return { id: o.id, stars: s, seed: (Math.random() * 1e9) | 0, price: Math.round(o.price * STAR_MULT[s]) };
+}
+function fillOffers() { while (st.offers.length < 4) st.offers.push(newOffer()); }
+function newOrder() {
+  const list = unlockedObjs(), o = list[Math.floor(Math.random() * list.length)];
+  const min = Math.random() < .6 ? 1 : 2;
+  return { id: o.id, min, who: CLIENTS[Math.floor(Math.random() * CLIENTS.length)], pay: Math.round(o.price * STAR_MULT[min] * 2.6) };
+}
+function fillOrders() { while (st.orders.length < 3) st.orders.push(newOrder()); }
+const sellPrice = it => Math.round(byId(it.id).price * STAR_MULT[it.stars] * 1.9 * (it.mark ? 1.5 : 1) * bonus('sell'));
+
+// ---------- rendus des vues ----------
+function render() {
+  hudTop();
+  if (view === 'brocante') renderShop();
+  if (view === 'reserve') renderReserve();
+  if (view === 'musee') renderMuseum();
+  if (view === 'outils') renderTools();
+  if (view === 'atelier') { $('empty').style.display = st.job ? 'none' : 'block'; $('bench').style.display = st.job ? 'flex' : 'none'; if (st.job) { renderToolbar(); requestAnimationFrame(resize); } }
+}
+function renderShop() {
+  fillOffers();
+  $('offers').innerHTML = st.offers.map((f, i) => {
+    const o = byId(f.id), free = st.firstFree && i === 0;
+    return `<div class="card"><canvas width="240" height="240" data-off="${i}"></canvas><b>${esc(o.name)}</b><span class="stars">${stars(f.stars)}</span><small>${esc(o.era)}</small><button class="big small" data-buy="${i}" ${(!free && st.coins < f.price) || st.job ? 'disabled' : ''}>${st.job ? 'Établi occupé' : free ? 'Offert !' : 'Acheter ' + fmt(f.price)}</button></div>`;
+  }).join('');
+  $('offers').querySelectorAll('canvas').forEach(c => {
+    const f = st.offers[+c.dataset.off], inst = makeInstance(byId(f.id), f.seed, true);
+    c.getContext('2d').drawImage(composite(inst, 240), 0, 0);
+  });
+  const locked = OBJ.filter(o => TIER_LVL[o.tier] > st.lvl);
+  if (locked.length) $('offers').insertAdjacentHTML('beforeend', `<div class="card" style="opacity:.6;justify-content:center;text-align:center"><b>${locked.length} objets rares</b><small>Monte de niveau pour les trouver : prochain palier au niveau ${Math.min(...locked.map(o => TIER_LVL[o.tier]))}</small></div>`);
+  $('reroll').disabled = st.coins < 10;
+}
+$('offers').addEventListener('click', e => {
+  const b = e.target.closest('[data-buy]'); if (!b || b.disabled) return;
+  const i = +b.dataset.buy, f = st.offers[i], free = st.firstFree && i === 0;
+  if (!free) st.coins -= f.price; st.firstFree = false;
+  st.offers.splice(i, 1); fillOffers();
+  startJob(f); snd.coin(); go('atelier');
+});
+$('reroll').onclick = () => { if (st.coins < 10) return; st.coins -= 10; st.offers = []; save(); render(); };
+
+function renderReserve() {
+  fillOrders();
+  $('orders').innerHTML = st.orders.map((o, i) => {
+    const ob = byId(o.id), has = st.inv.findIndex(it => it.id === o.id && it.stars >= o.min);
+    return `<div class="row"><canvas width="128" height="128" data-th="${o.id}"></canvas><div class="txt"><b>${esc(o.who)}</b><small>cherche : ${esc(ob.name)} ${stars(o.min)} ou mieux</small><small>Paie <b>${fmt(o.pay * bonus('order'))}</b> pièces</small></div><div class="acts"><button class="main" data-deliver="${i}" ${has < 0 ? 'disabled' : ''}>Livrer</button><button data-skip="${i}">Refuser</button></div></div>`;
+  }).join('');
+  $('inv').innerHTML = st.inv.length ? st.inv.map((it, i) => {
+    const o = byId(it.id);
+    return `<div class="row"><canvas width="128" height="128" data-th="${it.id}"></canvas><div class="txt"><b>${esc(o.name)}</b><span class="stars">${stars(it.stars)}${it.mark ? ' · trouvaille' : ''}</span><small>Vente : ${fmt(sellPrice(it))} pièces</small></div><div class="acts"><button class="main" data-sell="${i}">Vendre</button><button data-show="${i}">${st.museum[it.id] ? 'Remplacer au musée' : 'Exposer'}</button></div></div>`;
+  }).join('') : '<p class="none">Aucun objet en réserve pour l\'instant.</p>';
+  document.querySelectorAll('#v-reserve [data-th]').forEach(c => thumb(c, c.dataset.th));
+}
+$('v-reserve').addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t || t.disabled) return;
+  if (t.dataset.deliver != null) {
+    const o = st.orders[+t.dataset.deliver], k = st.inv.findIndex(it => it.id === o.id && it.stars >= o.min);
+    if (k < 0) return;
+    st.inv.splice(k, 1); const pay = Math.round(o.pay * bonus('order')); st.coins += pay; st.orders.splice(+t.dataset.deliver, 1);
+    addXp(Math.round(o.pay / 6)); snd.coin(); toast(o.who + ' est ravi·e !  +' + fmt(pay));
+  } else if (t.dataset.skip != null) { st.orders.splice(+t.dataset.skip, 1); }
+  else if (t.dataset.sell != null) { const it = st.inv.splice(+t.dataset.sell, 1)[0], p = sellPrice(it); st.coins += p; snd.coin(); toast('Vendu !  +' + fmt(p)); }
+  else if (t.dataset.show != null) {
+    const it = st.inv.splice(+t.dataset.show, 1)[0], old = st.museum[it.id];
+    if (old) st.inv.push(old);
+    st.museum[it.id] = it; snd.notes([659, 880]); toast(byId(it.id).name + ' exposé au musée');
+    const s = SETS.find(x => x.ids.includes(it.id) && x.ids.every(id => st.museum[id]));
+    if (s && !st.seen['set-' + s.name]) { st.seen['set-' + s.name] = 1; setTimeout(() => modal(`<h2>Collection complète</h2><p><b>${esc(s.name)}</b></p><p>Bonus permanent : ${esc(s.bonus)}</p><div class="btns"><button class="big" data-close>Génial</button></div>`), 300); }
+  }
+  save(); render();
+});
+
+const visitRate = () => Object.values(st.museum).reduce((a, it) => a + byId(it.id).price * STAR_MULT[it.stars] * (it.mark ? 1.5 : 1), 0) * .03 * bonus('visit'); // pièces par minute
+function renderMuseum() {
+  const n = Object.keys(st.museum).length;
+  $('visitors').innerHTML = `<b>${n}/${OBJ.length}</b> pièces exposées · ${visitRate().toFixed(1).replace('.', ',')} pièces/min<br><small>Pourboires en attente : ${fmt(st.pend)}</small>`;
+  $('collect').disabled = st.pend < 1;
+  $('sets').innerHTML = SETS.map(s => { const have = s.ids.filter(id => st.museum[id]).length, done = have === s.ids.length; return `<div class="set${done ? ' done' : ''}"><b>${esc(s.name)}</b> · ${have}/${s.ids.length} · ${done ? 'Actif : ' : 'Bonus : '}${esc(s.bonus)}</div>`; }).join('');
+  $('halls').innerHTML = HALLS.map(h => `<div class="hall"><h3>${esc(h.name)}</h3><div class="rack">${h.ids.map(id => { const it = st.museum[id], o = byId(id), lock = TIER_LVL[o.tier] > st.lvl; return `<button class="cell${it ? '' : ' emptyS'}" style="min-height:0" data-story="${id}" ${it ? '' : 'disabled'}><canvas width="300" height="300" data-th="${id}"></canvas><span class="tag2">${it ? esc(o.name) + ' <span class="stars">' + stars(it.stars) + '</span>' : lock ? 'Niveau ' + TIER_LVL[o.tier] : 'Emplacement libre'}</span><span class="plank"></span></button>`; }).join('')}</div>${h.ids.length > 2 ? '<p class="rackHint">Fais défiler l\'étagère →</p>' : ''}</div>`).join('');
+  document.querySelectorAll('#halls [data-th]').forEach(c => thumb(c, c.dataset.th));
+}
+$('halls').addEventListener('click', e => {
+  const b = e.target.closest('[data-story]'); if (!b || b.disabled) return;
+  const o = byId(b.dataset.story), it = st.museum[o.id];
+  modal(`<canvas id="storyC" width="400" height="400" style="width:180px;height:180px"></canvas><h2>${esc(o.name)}</h2><p class="stars">${stars(it.stars)}</p><p><i>${esc(o.era)}</i></p><p>${esc(o.story)}</p>${it.mark ? '<p><b>Trouvaille :</b> ' + esc(o.find) + '</p>' : ''}<div class="btns"><button class="big" data-close>Fermer</button></div>`);
+  thumb($('storyC'), o.id);
+});
+$('collect').onclick = () => { if (st.pend < 1) return; const g = Math.floor(st.pend); st.coins += g; st.pend -= g; snd.coin(); toast('Pourboires des visiteurs  +' + fmt(g)); save(); render(); };
+
+const upCost = t => Math.round((t.base ? 60 : t.cost * .5) * Math.pow(st.tools[t.id], 2));
+function renderTools() {
+  $('toolShop').innerHTML = TOOLS.map(t => {
+    const l = st.tools[t.id], lockLvl = !t.base && st.lvl < t.lvl;
+    const what = t.id === 'foam' ? 'Graisse (avec rinçage)' : Object.keys(t.eff).map(k => LNAME[k]).join(', ');
+    let act;
+    if (lockLvl) act = `<button disabled>Niveau ${t.lvl}</button>`;
+    else if (!l) act = `<button class="main" data-tbuy="${t.id}" ${st.coins < t.cost ? 'disabled' : ''}>Acheter ${fmt(t.cost)}</button>`;
+    else if (l >= 3) act = `<button disabled>Maximum</button>`;
+    else act = `<button class="main" data-tup="${t.id}" ${st.coins < upCost(t) ? 'disabled' : ''}>Améliorer ${fmt(upCost(t))}</button>`;
+    return `<div class="row"><canvas width="128" height="128" data-tool="${t.id}"></canvas><div class="txt"><b>${esc(t.name)}${l ? ' · niv. ' + l : ''}</b><small>${esc(what)}${t.base ? '' : ' · outil pro'}</small></div><div class="acts">${act}</div></div>`;
+  }).join('');
+  document.querySelectorAll('#toolShop [data-tool]').forEach(c => toolIcon(c, c.dataset.tool));
+}
+$('toolShop').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.disabled) return;
+  const id = b.dataset.tbuy || b.dataset.tup, t = TOOLS.find(x => x.id === id);
+  if (b.dataset.tbuy) { st.coins -= t.cost; st.tools[id] = 1; toast(t.name + ' acheté !'); }
+  else { st.coins -= upCost(t); st.tools[id]++; toast(t.name + ' niveau ' + st.tools[id]); }
+  snd.notes([523, 784]); save(); render();
+});
+function toolIcon(c, id) {
+  const x = c.getContext('2d'), s = c.width; x.clearRect(0, 0, s, s); x.save(); x.scale(s / 64, s / 64); x.lineCap = 'round';
+  const t = TOOLS.find(q => q.id === id);
+  if (id === 'brush') { x.fillStyle = '#8a5a35'; x.beginPath(); x.roundRect(10, 22, 44, 14, 5); x.fill(); x.strokeStyle = t.col; x.lineWidth = 3; for (let i = 0; i < 8; i++) { x.beginPath(); x.moveTo(14 + i * 5, 36); x.lineTo(14 + i * 5, 50); x.stroke(); } }
+  else if (id === 'sander' || id === 'orbital') { x.fillStyle = t.col; x.beginPath(); x.roundRect(12, 16, 40, 22, 8); x.fill(); x.fillStyle = '#3a3a40'; x.fillRect(10, 38, 44, 8); if (id === 'orbital') { x.fillStyle = '#3a3a40'; x.beginPath(); x.arc(32, 27, 6, 0, 7); x.fill(); } }
+  else if (id === 'paint' || id === 'airbrush') { x.strokeStyle = '#8a5a35'; x.lineWidth = 6; x.beginPath(); x.moveTo(50, 12); x.lineTo(26, 36); x.stroke(); x.fillStyle = t.col; x.beginPath(); x.moveTo(26, 30); x.lineTo(34, 38); x.lineTo(16, 54); x.lineTo(10, 48); x.fill(); if (id === 'airbrush') { x.fillStyle = '#9aa3ab'; x.fillRect(38, 8, 16, 10); } }
+  else if (id === 'cloth' || id === 'polisher') { x.fillStyle = t.col; x.beginPath(); x.moveTo(12, 20); x.quadraticCurveTo(32, 8, 52, 20); x.quadraticCurveTo(56, 40, 48, 50); x.quadraticCurveTo(30, 58, 14, 48); x.quadraticCurveTo(8, 34, 12, 20); x.fill(); if (id === 'polisher') { x.fillStyle = '#3a3a40'; x.beginPath(); x.arc(32, 34, 9, 0, 7); x.fill(); } }
+  else if (id === 'blower') { x.fillStyle = '#3a6ea8'; x.beginPath(); x.roundRect(10, 22, 26, 18, 6); x.fill(); x.fillRect(18, 38, 10, 16); x.strokeStyle = '#9aa3ab'; x.lineWidth = 5; x.beginPath(); x.moveTo(36, 30); x.lineTo(50, 30); x.stroke(); x.strokeStyle = '#8fd0ff'; x.lineWidth = 2; for (let i = 0; i < 3; i++) { x.beginPath(); x.moveTo(52, 24 + i * 6); x.lineTo(60, 22 + i * 7); x.stroke(); } }
+  else if (id === 'foam') { x.fillStyle = '#2f9c62'; x.beginPath(); x.roundRect(20, 26, 22, 30, 5); x.fill(); x.fillStyle = '#1d6b42'; x.fillRect(24, 18, 14, 9); x.fillStyle = '#fff'; x.strokeStyle = '#a0bed7'; x.lineWidth = 1.5; for (const [bx, by, br] of [[44, 14, 6], [52, 20, 5], [40, 8, 4], [50, 9, 4]]) { x.beginPath(); x.arc(bx, by, br, 0, 7); x.fill(); x.stroke(); } }
+  else if (id === 'spray') { x.fillStyle = '#5cc8ff'; x.beginPath(); x.roundRect(14, 28, 22, 28, 6); x.fill(); x.fillStyle = '#2b3a34'; x.beginPath(); x.moveTo(16, 28); x.lineTo(34, 28); x.lineTo(34, 18); x.lineTo(44, 16); x.lineTo(44, 22); x.lineTo(22, 22); x.fill(); x.fillStyle = '#5cc8ff'; for (let i = 0; i < 6; i++) { x.beginPath(); x.arc(48 + (i % 3) * 5, 12 + Math.floor(i / 3) * 8 + (i % 2) * 3, 1.8, 0, 7); x.fill(); } }
+  else if (id === 'karcher') { x.fillStyle = t.col; x.beginPath(); x.roundRect(8, 26, 22, 22, 4); x.fill(); x.strokeStyle = '#3a3a40'; x.lineWidth = 5; x.beginPath(); x.moveTo(30, 34); x.lineTo(52, 22); x.stroke(); x.fillStyle = '#5cc8ff'; for (let i = 0; i < 5; i++) { x.beginPath(); x.arc(54 + i * 2, 18 - i * 2 + (i % 2) * 4, 2, 0, 7); x.fill(); } }
+  x.restore();
+}
+
+// ---------- établi ----------
+let inst = null, before = null, tool = 'brush', vw = { x: 0, y: 0, s: 1, z: 1, px: 0, py: 0 }, dpr = 1, parts = [], shine = -1, left = {}, sideLeft = [{}, {}], finishing = false, flip = -1;
+const cv = $('cv'), ctx = cv.getContext('2d');
+const probe = mk(64), pctx = probe.getContext('2d', { willReadFrequently: true });
+const side = () => inst.sides[inst.cur];
+function startJob(f) {
+  st.job = { id: f.id, stars: f.stars, seed: f.seed, t0: Date.now() };
+  openJob(); save();
+}
+function openJob() {
+  const o = byId(st.job.id);
+  inst = makeInstance(o, st.job.seed); finishing = false; shine = -1; parts = []; flip = -1;
+  const sv = st.job.saved;
+  if (sv && Array.isArray(sv)) {
+    sv.forEach((sideSave, si) => {
+      const sd = inst.sides[si]; if (!sideSave) return;
+      for (const k of [...LAYERS, 'foam']) {
+        const target = k === 'foam' ? sd.foam : sd.L[k];
+        if (sideSave[k] === 0) { target.getContext('2d').clearRect(0, 0, S, S); continue; }
+        if (!sideSave[k]) continue;
+        const im = new Image(); im.onload = () => { const x = target.getContext('2d'); x.clearRect(0, 0, S, S); x.drawImage(im, 0, 0); measure(); }; im.src = sideSave[k];
+      }
+      if (sideSave.found && sd.find) sd.find.found = true;
+    });
+  }
+  before = composite(makeInstance(o, st.job.seed, true), S, 0);
+  vw.z = 1; vw.px = 0; vw.py = 0;
+  $('jobName').textContent = o.name; $('jobStars').innerHTML = `<span class="stars">${stars(st.job.stars)}</span>`;
+  measure();
+  const top = topLayer();
+  tool = bestTool(top) || 'brush';
+  renderToolbar();
+  tip(!st.seen.tut1 ? 'Frotte du doigt pour nettoyer. Pince avec deux doigts pour zoomer. N\'oublie pas le verso !' : '');
+}
+function bestTool(k) {
+  if (!k) return null;
+  if (k === 'grease') return 'foam';
+  if (k === 'foam') return st.tools.karcher ? 'karcher' : 'spray';
+  return TOOLS.find(t => t.eff[k] && st.tools[t.id] && !t.base)?.id || TOOLS.find(t => t.eff[k] && st.tools[t.id])?.id;
+}
+function saveJob() {
+  if (!st.job || !inst || finishing) return;
+  try {
+    st.job.saved = inst.sides.map((sd, si) => {
+      const o = {};
+      for (const k of LAYERS) o[k] = (sideLeft[si][k] || 0) > 0 ? sd.L[k].toDataURL('image/webp', .6) : 0;
+      o.foam = (sideLeft[si].foam || 0) > 0 ? sd.foam.toDataURL('image/webp', .6) : 0;
+      o.found = !!sd.find?.found; return o;
+    });
+    save();
+  } catch (e) {}
+}
+let tipT;
+function tip(t) { $('tipBox').textContent = t; clearTimeout(tipT); if (t) tipT = setTimeout(() => { $('tipBox').textContent = ''; }, 6500); }
+// couche du dessus restante sur la face visible
+function topLayer() {
+  const sl = sideLeft[inst.cur];
+  if ((sl.foam || 0) > .03 && (sl.grease || 0) <= .03) return 'foam';
+  return LAYERS.slice().reverse().find(k => (sl[k] || 0) > .03) || ((sl.foam || 0) > .03 ? 'foam' : null);
+}
+function recTools() {
+  const o = byId(st.job.id), out = [];
+  for (const k of LAYERS.slice().reverse()) if (o.layers[k]) { out.push(bestTool(k)); if (k === 'grease') out.push(bestTool('foam')); }
+  return [...new Set(out.filter(Boolean))];
+}
+function renderToolbar() {
+  const o = st.job && byId(st.job.id); if (!o || !inst) return;
+  const top = topLayer(), hint = bestTool(top), rec = recTools();
+  const owned = TOOLS.filter(t => st.tools[t.id]);
+  const btn = t => `<button data-t="${t.id}" class="${t.id === tool ? 'on' : ''}${hint === t.id && t.id !== tool ? ' hint' : ''}${rec.includes(t.id) ? ' rec' : ''}"><canvas width="68" height="68" data-tool="${t.id}"></canvas>${esc(t.name)}</button>`;
+  $('toolbar').innerHTML = owned.filter(t => rec.includes(t.id)).map(btn).join('') + '<span class="sep"></span>' + owned.filter(t => !rec.includes(t.id)).map(btn).join('');
+  $('toolbar').querySelectorAll('[data-tool]').forEach(c => toolIcon(c, c.dataset.tool));
+  const sl = sideLeft[inst.cur], init = st.job.init?.[inst.cur] || {};
+  const ks = LAYERS.slice().reverse().filter(k => (init[k] || 0) > 0);
+  if ((sl.foam || 0) > .01) ks.push('foam');
+  $('layerChips').innerHTML = '<span class="lbl">Recommandés</span>' + ks.map(k => {
+    const ok = (sl[k] || 0) <= .03, p = Math.round(Math.max(0, 1 - (sl[k] || 0) / (init[k] || 1)) * 100), t = bestTool(k), tn = TOOLS.find(x => x.id === t)?.name || '';
+    const state = k === 'foam' ? (ok ? 'rincée ✓' : 'à rincer') : k === 'grease' && !ok ? 'puis rincer · ' + Math.min(99, p) + ' %' : ok ? '✓' : Math.min(99, p) + ' %';
+    return `<button class="chip${ok ? ' ok' : ''}${t === tool ? ' cur' : ''}" data-t="${t}"><canvas width="52" height="52" data-tool="${t}"></canvas><span>${esc(tn)}<small>${LNAME[k]} ${state}</small></span></button>`;
+  }).join('');
+  $('layerChips').querySelectorAll('[data-tool]').forEach(c => toolIcon(c, c.dataset.tool));
+  const other = 1 - inst.cur, od = sideDone(other);
+  $('flipBtn').innerHTML = `<b>${inst.cur ? 'Verso' : 'Recto'}</b>Retourner${od ? ' ✓' : ''}`;
+  $('flipBtn').classList.toggle('done', od);
+}
+$('layerChips').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (!b) return; tool = b.dataset.t; renderToolbar(); snd.notes([700], 'triangle', .08); const t = TOOLS.find(x => x.id === tool); if (t.help && !st.seen['help-' + tool]) { st.seen['help-' + tool] = 1; tip(t.help); } });
+$('toolbar').addEventListener('click', e => {
+  const b = e.target.closest('[data-t]'); if (!b) return; tool = b.dataset.t; renderToolbar(); snd.notes([700], 'triangle', .08);
+  const t = TOOLS.find(x => x.id === tool); if (t.help && !st.seen['help-' + tool]) { st.seen['help-' + tool] = 1; tip(t.help); }
+});
+$('flipBtn').onclick = () => { if (!inst || finishing || flip >= 0) return; flip = 0; snd.notes([440, 660], 'triangle', .08); buzz(10); };
+function frac(c, mc) {
+  pctx.clearRect(0, 0, 64, 64); pctx.drawImage(c, 0, 0, 64, 64);
+  const d = pctx.getImageData(0, 0, 64, 64).data; let n = 0;
+  for (let i = 3; i < d.length; i += 4) if (d[i] > 40) n++;
+  return n / mc;
+}
+const sideDone = si => [...LAYERS, 'foam'].every(k => (sideLeft[si][k] || 0) <= .03);
+let lastChips = '';
+function measure() {
+  if (!inst || !st.job) return;
+  const o = byId(st.job.id);
+  inst.sides.forEach((sd, si) => {
+    if (!sd.mc64) { pctx.clearRect(0, 0, 64, 64); pctx.drawImage(sd.mask, 0, 0, 64, 64); const d = pctx.getImageData(0, 0, 64, 64).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 128) n++; sd.mc64 = n || 1; }
+    for (const k of LAYERS) sideLeft[si][k] = o.layers[k] ? frac(sd.L[k], sd.mc64) : 0;
+    sideLeft[si].foam = frac(sd.foam, sd.mc64);
+  });
+  if (!st.job.init) st.job.init = sideLeft.map(x => ({ ...x }));
+  for (const k of [...LAYERS, 'foam']) left[k] = (sideLeft[0][k] + sideLeft[1][k]) / 2;
+  // trouvaille : découverte quand plus rien ne la recouvre
+  inst.sides.forEach((sd, si) => {
+    if (!sd.find || sd.find.found || si !== inst.cur) return;
+    const { x, y } = sd.find; let cover = 0;
+    for (const k of LAYERS) if (k !== 'chips') cover += sd.L[k].getContext('2d').getImageData(x, y, 1, 1).data[3];
+    if (cover < 30) { sd.find.found = true; foundFx(sd); }
+  });
+  const sl = sideLeft[inst.cur];
+  if ((sl.grease || 0) > .03 && !st.seen.tutGrease) { st.seen.tutGrease = 1; tip('De la graisse ! Étale la mousse, laisse-la agir, puis rince au spray.'); }
+  const sig = inst.cur + ':' + [...LAYERS, 'foam'].map(k => (sl[k] || 0) <= .03 ? 1 : Math.round(sl[k] * 20)).join() + sideDone(1 - inst.cur);
+  if (sig !== lastChips) {
+    if (lastChips && sideDone(inst.cur) && !sideDone(1 - inst.cur) && !lastChips.endsWith('done' + inst.cur)) { tip(inst.cur ? 'Verso terminé ! Retourne l\'objet.' : 'Recto terminé ! Retourne l\'objet pour nettoyer le verso.'); snd.notes([784, 988], 'sine', .15); }
+    lastChips = sig + (sideDone(inst.cur) ? 'done' + inst.cur : ''); renderToolbar();
+  }
+  if (!finishing && sideDone(0) && sideDone(1)) finish();
+}
+function foundFx(sd) {
+  const o = byId(st.job.id);
+  snd.notes([880, 1175, 1568], 'triangle', .15); buzz([20, 30, 20]);
+  toast('Trouvaille : ' + o.find + ' ! Valeur ×1,5');
+  for (let i = 0; i < 30; i++) parts.push({ x: sd.find.x, y: sd.find.y, vx: (Math.random() - .5) * 400, vy: (Math.random() - .5) * 400, l: 1.2, r: 3 + Math.random() * 3, c: '#f6c94c', g: 0 });
+}
+function finish() {
+  finishing = true; st.seen.tut1 = 1;
+  if (inst.cur !== 0) inst.cur = 0;
+  for (const sd of inst.sides) { for (const k of LAYERS) sd.L[k].getContext('2d').clearRect(0, 0, S, S); sd.foam.getContext('2d').clearRect(0, 0, S, S); }
+  shine = 0; snd.notes([784, 988, 1175, 1568]); buzz([30, 50, 30]);
+  const o = byId(st.job.id), it = { id: o.id, stars: st.job.stars, mark: inst.sides.some(sd => sd.find?.found) };
+  const xp = Math.round(o.price * STAR_MULT[it.stars] / 2 + 10);
+  const firstTime = !st.seen['obj-' + o.id]; st.seen['obj-' + o.id] = 1;
+  st.inv.push(it); st.job = null; save();
+  setTimeout(() => {
+    modal(`<h2>Restauré !</h2><p>${esc(o.name)} <span class="stars">${stars(it.stars)}</span></p><canvas id="ba" width="600" height="600" aria-label="Avant et après : glisse pour comparer"></canvas><p class="muted">Glisse sur l'image pour comparer avant et après</p>${it.mark ? `<p><b>Trouvaille :</b> ${esc(o.find)}</p>` : ''}${firstTime ? `<p class="story"><i>${esc(o.era)}.</i> ${esc(o.story)}</p>` : ''}<div class="gain"><span>+${xp} XP</span><span>Valeur ${fmt(sellPrice(it))}</span></div><div class="btns"><button class="big" id="bSell">Vendre ${fmt(sellPrice(it))}</button><button id="bShow">${st.museum[o.id] ? 'Remplacer au musée' : 'Exposer au musée'}</button><button id="bKeep">Garder en réserve</button></div>`);
+    baSlider(o);
+    const close = () => { closeModal(); addXp(xp); save(); render(); };
+    $('bSell').onclick = () => { const i = st.inv.indexOf(it); st.inv.splice(i, 1); const p = sellPrice(it); st.coins += p; snd.coin(); toast('Vendu !  +' + fmt(p)); save(); close(); };
+    $('bShow').onclick = () => { const i = st.inv.indexOf(it); st.inv.splice(i, 1); const old = st.museum[it.id]; if (old) st.inv.push(old); st.museum[it.id] = it; save(); close(); go('musee'); };
+    $('bKeep').onclick = () => { close(); go('reserve'); };
+  }, 1500);
+}
+function baSlider(o) {
+  const c = $('ba'), x = c.getContext('2d'); let split = .5;
+  const after = mk(); o.draw(after.getContext('2d'));
+  const draw = () => {
+    const w = c.width; x.clearRect(0, 0, w, w); x.fillStyle = '#efe6d6'; x.fillRect(0, 0, w, w);
+    x.drawImage(after, 0, 0, w, w);
+    x.save(); x.beginPath(); x.rect(0, 0, w * split, w); x.clip(); x.fillStyle = '#efe6d6'; x.fillRect(0, 0, w, w); x.drawImage(before, 0, 0, w, w); x.restore();
+    x.fillStyle = '#2b3a34'; x.fillRect(w * split - 2, 0, 4, w);
+    x.beginPath(); x.arc(w * split, w / 2, 18, 0, 7); x.fill();
+    x.font = '800 26px Nunito'; x.fillStyle = '#2b3a34'; x.textAlign = 'left'; x.fillText('Avant', 14, 36); x.textAlign = 'right'; x.fillText('Après', w - 14, 36);
+  };
+  const mv = e => { const r = c.getBoundingClientRect(); split = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); draw(); };
+  c.addEventListener('pointerdown', e => { c.setPointerCapture(e.pointerId); mv(e); });
+  c.addEventListener('pointermove', e => { if (e.buttons || e.pointerType === 'touch') mv(e); });
+  let t = 0; const intro = () => { if (t > 1) return; t += .02; split = .5 + Math.sin(t * Math.PI * 2) * .4; draw(); requestAnimationFrame(intro); }; intro();
+}
+
+// ---------- interaction : frotter, zoomer ----------
+function resize() {
+  dpr = Math.min(devicePixelRatio || 1, 2);
+  const r = cv.getBoundingClientRect(); if (!r.width) return;
+  cv.width = r.width * dpr; cv.height = r.height * dpr;
+  vw.s = Math.min(r.width, r.height) * .98 / S; vw.w = r.width; vw.h = r.height;
+  drawWorkshop();
+}
+function drawWorkshop() {
+  const c = $('bgc'), w = vw.w, h = vw.h; if (!w) return;
+  c.width = w * dpr; c.height = h * dpr; const x = c.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const bench = h / 2 + (470 - 256) * vw.s - 4;
+  // mur en planches
+  x.fillStyle = '#e6d5b8'; x.fillRect(0, 0, w, bench);
+  for (let px = 0; px < w; px += 46) { x.fillStyle = px / 46 % 2 ? '#e1cfb0' : '#e9dabf'; x.fillRect(px, 0, 44, bench); x.fillStyle = '#cdb893'; x.fillRect(px + 44, 0, 2, bench); }
+  // fenêtre et lumière
+  const wx = w * .06, wy = h * .06, ww = Math.min(110, w * .26), wh = ww * 1.15;
+  x.fillStyle = '#bfe3f2'; x.fillRect(wx, wy, ww, wh); x.fillStyle = '#e8f6ff'; x.fillRect(wx, wy, ww, wh * .45);
+  x.fillStyle = '#7fb07a'; x.beginPath(); x.ellipse(wx + ww * .3, wy + wh, ww * .5, wh * .3, 0, Math.PI, 0); x.fill();
+  x.strokeStyle = '#8a5a35'; x.lineWidth = 6; x.strokeRect(wx, wy, ww, wh); x.lineWidth = 3; x.beginPath(); x.moveTo(wx + ww / 2, wy); x.lineTo(wx + ww / 2, wy + wh); x.moveTo(wx, wy + wh / 2); x.lineTo(wx + ww, wy + wh / 2); x.stroke();
+  const lg = x.createLinearGradient(wx, wy, wx + ww * 2.5, bench); lg.addColorStop(0, 'rgba(255,248,220,.55)'); lg.addColorStop(1, 'rgba(255,248,220,0)');
+  x.fillStyle = lg; x.beginPath(); x.moveTo(wx + ww, wy); x.lineTo(wx + ww * 3.2, bench); x.lineTo(wx + ww * 1.2, bench); x.lineTo(wx, wy + wh); x.closePath(); x.fill();
+  // panneau perforé avec outils
+  const px0 = w * .56, py0 = h * .05, pw = w * .4, ph = Math.min(h * .3, pw * .8);
+  x.fillStyle = '#c9a06e'; x.fillRect(px0, py0, pw, ph); x.fillStyle = '#a77d4f';
+  for (let yy = py0 + 8; yy < py0 + ph - 4; yy += 12) for (let xx = px0 + 8; xx < px0 + pw - 4; xx += 12) { x.beginPath(); x.arc(xx, yy, 1.6, 0, 7); x.fill(); }
+  x.lineCap = 'round';
+  const tl = (fn) => { x.save(); fn(); x.restore(); };
+  tl(() => { x.translate(px0 + pw * .15, py0 + ph * .2); x.fillStyle = '#5a6268'; x.fillRect(-12, 0, 24, 10); x.fillStyle = '#8a5a35'; x.fillRect(-3, 10, 6, ph * .55); });
+  tl(() => { x.translate(px0 + pw * .38, py0 + ph * .15); x.strokeStyle = '#7a8288'; x.lineWidth = 7; x.beginPath(); x.moveTo(0, 0); x.lineTo(0, ph * .6); x.stroke(); x.beginPath(); x.arc(0, 0, 9, 0, 7); x.lineWidth = 5; x.stroke(); });
+  tl(() => { x.translate(px0 + pw * .6, py0 + ph * .15); x.fillStyle = '#c33b2e'; x.fillRect(-5, ph * .3, 10, ph * .35); x.strokeStyle = '#7a8288'; x.lineWidth = 4; x.beginPath(); x.moveTo(-3, ph * .3); x.lineTo(-6, 0); x.moveTo(3, ph * .3); x.lineTo(6, 0); x.stroke(); });
+  tl(() => { x.translate(px0 + pw * .83, py0 + ph * .12); x.fillStyle = '#8a5a35'; x.fillRect(-4, 0, 8, ph * .25); x.fillStyle = '#9aa3ab'; x.beginPath(); x.moveTo(-4, ph * .25); x.lineTo(14, ph * .25); x.lineTo(14, ph * .75); x.lineTo(-4, ph * .7); x.fill(); });
+  // étagère avec pots
+  const sy = py0 + ph + h * .05;
+  x.fillStyle = '#8a5a35'; x.fillRect(px0 - 6, sy, pw + 12, 7);
+  [['#d9672a', 22, 26], ['#2f8f6b', 18, 34], ['#e0a92e', 26, 20], ['#5c7cc8', 16, 28]].forEach(([col, jw, jh], i) => { const jx = px0 + 6 + i * (pw / 4); x.fillStyle = col; x.fillRect(jx, sy - jh, jw, jh); x.fillStyle = '#fff8'; x.fillRect(jx + 3, sy - jh + 6, jw - 6, 6); });
+  // établi
+  const bg = x.createLinearGradient(0, bench, 0, h); bg.addColorStop(0, '#c08a58'); bg.addColorStop(.12, '#a8754a'); bg.addColorStop(1, '#7a5032');
+  x.fillStyle = bg; x.fillRect(0, bench, w, h - bench);
+  x.fillStyle = '#d9a774'; x.fillRect(0, bench, w, 3);
+  x.strokeStyle = 'rgba(90,56,30,.35)'; x.lineWidth = 1.5;
+  for (let i = 0; i < 6; i++) { const yy = bench + 10 + i * (h - bench) / 6; x.beginPath(); x.moveTo(0, yy); x.bezierCurveTo(w * .3, yy - 4, w * .6, yy + 5, w, yy); x.stroke(); }
+  // halo doux au centre pour détacher l'objet
+  const rg = x.createRadialGradient(w / 2, h * .45, 10, w / 2, h * .45, Math.max(w, h) * .6); rg.addColorStop(0, 'rgba(255,250,236,.55)'); rg.addColorStop(1, 'rgba(60,40,20,.18)');
+  x.fillStyle = rg; x.fillRect(0, 0, w, h);
+}
+const ro = new ResizeObserver(resize); ro.observe(cv);
+const scale = () => vw.s * vw.z;
+const origin = () => [vw.w / 2 - S * scale() / 2 + vw.px, vw.h / 2 - S * scale() / 2 + vw.py];
+const toLocal = (cx, cy) => { const r = cv.getBoundingClientRect(), [ox, oy] = origin(); return [(cx - r.left - ox) / scale(), (cy - r.top - oy) / scale()]; };
+const ptr = new Map(); let pinch = null, down = null, lastMeasure = 0;
+function erase(layer, x0, y0, x1, y1, R, str) {
+  const lx = layer.getContext('2d'), dist = Math.hypot(x1 - x0, y1 - y0), steps = Math.max(1, Math.ceil(dist / (R * .3)));
+  lx.globalCompositeOperation = 'destination-out'; let hit = 0;
+  for (let i = 1; i <= steps; i++) {
+    const x = x0 + (x1 - x0) * i / steps, y = y0 + (y1 - y0) * i / steps;
+    const g = lx.createRadialGradient(x, y, 0, x, y, R);
+    g.addColorStop(0, `rgba(0,0,0,${str})`); g.addColorStop(.6, `rgba(0,0,0,${str * .7})`); g.addColorStop(1, 'rgba(0,0,0,0)');
+    lx.fillStyle = g; lx.beginPath(); lx.arc(x, y, R, 0, 7); lx.fill();
+    if (x >= 0 && y >= 0 && x < S && y < S && lx.getImageData(x | 0, y | 0, 1, 1).data[3] > 20) hit++;
+  }
+  lx.globalCompositeOperation = 'source-over';
+  return hit;
+}
+function foamStamp(sd, x0, y0, x1, y1, R) {
+  const fx = sd.foam.getContext('2d'), dist = Math.hypot(x1 - x0, y1 - y0), steps = Math.max(1, Math.ceil(dist / (R * .5)));
+  let hit = 0;
+  for (let i = 1; i <= steps; i++) {
+    const x = x0 + (x1 - x0) * i / steps, y = y0 + (y1 - y0) * i / steps;
+    for (let b = 0; b < 9; b++) {
+      const a = Math.random() * 6.28, d = Math.sqrt(Math.random()) * R, bx = x + Math.cos(a) * d, by = y + Math.sin(a) * d, br = 3 + Math.random() * R * .28;
+      fx.fillStyle = 'rgba(255,255,255,.92)'; fx.beginPath(); fx.arc(bx, by, br, 0, 7); fx.fill();
+      fx.strokeStyle = 'rgba(160,190,215,.7)'; fx.lineWidth = 1.5; fx.stroke();
+      fx.fillStyle = 'rgba(200,225,245,.8)'; fx.beginPath(); fx.arc(bx - br * .35, by - br * .35, br * .25, 0, 7); fx.fill();
+    }
+    if (x >= 0 && y >= 0 && x < S && y < S && sd.mask.getContext('2d').getImageData(x | 0, y | 0, 1, 1).data[3] > 100) hit++;
+  }
+  clip(sd.foam, sd.mask);
+  return hit;
+}
+function scrub(x0, y0, x1, y1) {
+  const t = TOOLS.find(q => q.id === tool), lv = st.tools[tool] || 1, R = t.r * (1 + .2 * (lv - 1)), mult = (1 + .3 * (lv - 1)) * bonus('tool'), sd = side(), sl = sideLeft[inst.cur];
+  let hit = 0, topHit = null;
+  if (tool === 'foam') { hit = foamStamp(sd, x0, y0, x1, y1, R); topHit = 'foam'; }
+  else {
+    if (t.eff.foam && (sl.foam || 0) > 0) { const h = erase(sd.foam, x0, y0, x1, y1, R, Math.min(1, t.eff.foam * mult)); if (h) { topHit = 'water'; hit += h; } }
+    for (const k of LAYERS.slice().reverse()) if (t.eff[k] && (sl[k] || 0) > 0) { const h = erase(sd.L[k], x0, y0, x1, y1, R, Math.min(1, t.eff[k] * mult)); if (h && !topHit) topHit = k; hit += h; }
+  }
+  const water = tool === 'spray' || tool === 'karcher';
+  if (hit && Math.random() < .9) {
+    const n = Math.min(water ? 10 : 6, 1 + hit);
+    for (let i = 0; i < n; i++) {
+      if (topHit === 'foam') { parts.push({ x: x1 + (Math.random() - .5) * R * 1.6, y: y1 + (Math.random() - .5) * R * 1.6, vx: (Math.random() - .5) * 40, vy: -20 - Math.random() * 40, l: .8, r: 2 + Math.random() * 4, c: '#ffffff', g: -20, ring: true }); continue; }
+      if (topHit === 'dust') { parts.push({ x: x1 + (Math.random() - .5) * R, y: y1 + (Math.random() - .5) * R, vx: (x1 - x0) * 4 + (Math.random() - .5) * 120, vy: -Math.random() * 80, l: 1.4, r: 6 + Math.random() * 10, c: 'rgba(210,204,192,.5)', g: -30, puff: true }); continue; }
+      parts.push({
+        x: x1 + (Math.random() - .5) * R, y: y1 + (Math.random() - .5) * R, vx: (Math.random() - .5) * 260 + (x1 - x0) * 3, vy: -Math.random() * 200 - 40, l: 1, g: 600,
+        r: topHit === 'dirt' || topHit === 'grease' ? 3 + Math.random() * 5 : 1.5 + Math.random() * 2,
+        c: water ? '#9fd4f5' : topHit === 'dirt' ? ['#5a4a32', '#7a6a4a', '#3b3022'][(Math.random() * 3) | 0] : topHit === 'grease' ? '#2e2a22' : topHit === 'rust' ? (Math.random() < .5 ? '#ffd27a' : '#c27b3a') : topHit === 'chips' ? t.col : '#ffffff',
+        spark: topHit === 'rust'
+      });
+    }
+  }
+  return hit;
+}
+cv.addEventListener('pointerdown', e => {
+  if (!inst || finishing || !st.job) return; snd.init(); cv.setPointerCapture(e.pointerId);
+  ptr.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (ptr.size === 2) { const [a, b] = [...ptr.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), z: vw.z, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2, px: vw.px, py: vw.py }; down = null; snd.set(0, 800); }
+  else if (ptr.size === 1 && flip < 0) { down = toLocal(e.clientX, e.clientY); scrub(...down, ...down); }
+});
+cv.addEventListener('pointermove', e => {
+  const p = ptr.get(e.pointerId); if (!p) return; p.x = e.clientX; p.y = e.clientY;
+  if (pinch && ptr.size >= 2) {
+    const [a, b] = [...ptr.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
+    vw.z = Math.max(1, Math.min(3.5, pinch.z * d / pinch.d));
+    vw.px = pinch.px + (a.x + b.x) / 2 - pinch.mx; vw.py = pinch.py + (a.y + b.y) / 2 - pinch.my;
+    const lim = S * scale() / 2; vw.px = Math.max(-lim, Math.min(lim, vw.px)); vw.py = Math.max(-lim, Math.min(lim, vw.py));
+    if (vw.z === 1) { vw.px = 0; vw.py = 0; }
+    return;
+  }
+  if (!down || finishing || flip >= 0) return;
+  const q = toLocal(e.clientX, e.clientY), hit = scrub(...down, ...q), sp = Math.hypot(q[0] - down[0], q[1] - down[1]);
+  const t = TOOLS.find(x => x.id === tool);
+  snd.set(hit ? Math.min(.25, (.05 + sp / 200) * t.snd[1]) : (tool === 'spray' || tool === 'blower' ? .05 : .015), t.snd[0] + sp * 8);
+  if (hit && Math.random() < .12) buzz(8);
+  down = q;
+  const now = performance.now(); if (now - lastMeasure > 220) { lastMeasure = now; measure(); }
+});
+const up = e => { ptr.delete(e.pointerId); if (ptr.size < 2) pinch = null; if (!ptr.size) { down = null; snd.set(0, 800); if (inst && !finishing) { measure(); saveJob(); } } };
+cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+let lastTap = 0;
+cv.addEventListener('pointerdown', e => { const n = performance.now(); if (n - lastTap < 280 && vw.z > 1) { vw.z = 1; vw.px = vw.py = 0; } lastTap = n; });
+
+// ---------- boucle de dessin ----------
+let lastT = performance.now(), foamT = 0;
+function frame(now) {
+  const dt = Math.min((now - lastT) / 1000, .05); lastT = now;
+  st.pend += visitRate() * dt / 60;
+  // la mousse dissout la graisse (et un peu la boue) sous elle
+  foamT += dt;
+  if (inst && st.job && foamT > .12) {
+    foamT = 0; let any = false;
+    inst.sides.forEach((sd, si) => {
+      if ((sideLeft[si].foam || 0) < .005) return;
+      for (const [k, a] of [['grease', .09], ['dirt', .03]]) { if (!(sideLeft[si][k] > 0)) continue; const x = sd.L[k].getContext('2d'); x.globalCompositeOperation = 'destination-out'; x.globalAlpha = a; x.drawImage(sd.foam, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; any = true; }
+    });
+    if (any && !down && now - lastMeasure > 500) { lastMeasure = now; measure(); }
+  }
+  if (view === 'atelier' && inst && (st.job || finishing)) {
+    const w = cv.width / dpr, h = cv.height / dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
+    const [ox, oy] = origin(); ctx.save(); ctx.translate(ox, oy); ctx.scale(scale(), scale());
+    let sx = 1;
+    if (flip >= 0) { flip += dt * 2.4; if (flip >= .5 && !inst.swapped) { inst.cur = 1 - inst.cur; inst.swapped = true; lastChips = ''; measure(); } if (flip >= 1) { flip = -1; inst.swapped = false; } sx = flip < 0 ? 1 : Math.max(.02, Math.abs(Math.cos(flip * Math.PI))); }
+    ctx.fillStyle = 'rgba(80,60,40,.18)'; ctx.beginPath(); ctx.ellipse(S / 2, 470, 200 * sx, 18, 0, 0, 7); ctx.fill();
+    ctx.translate(S / 2, 0); ctx.scale(sx, 1); ctx.translate(-S / 2, 0);
+    const sd = side();
+    ctx.drawImage(sd.clean, 0, 0); for (const k of LAYERS) ctx.drawImage(sd.L[k], 0, 0); ctx.drawImage(sd.foam, 0, 0);
+    if (sd.find?.found && !finishing) { const p = .5 + Math.sin(now / 200) * .5; ctx.strokeStyle = `rgba(230,170,40,${.4 + p * .5})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(sd.find.x, sd.find.y, 10 + p * 6, 0, 7); ctx.stroke(); }
+    if (shine >= 0) {
+      shine += dt * .9; const x = -200 + shine * (S + 400), sc = mk(), sx2 = sc.getContext('2d');
+      const g = sx2.createLinearGradient(x - 90, 0, x + 90, 0); g.addColorStop(0, '#ffffff00'); g.addColorStop(.5, '#ffffffcc'); g.addColorStop(1, '#ffffff00');
+      sx2.fillStyle = g; sx2.fillRect(0, 0, S, S); sx2.globalCompositeOperation = 'destination-in'; sx2.drawImage(sd.mask, 0, 0); ctx.drawImage(sc, 0, 0);
+      if (shine > 1.6) shine = -1;
+    }
+    for (const p of parts) {
+      p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.l -= dt * (p.spark ? 2.5 : 1.4); ctx.globalAlpha = Math.max(0, Math.min(1, p.l));
+      if (p.ring) { ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (1.6 - p.l), 0, 7); ctx.stroke(); }
+      else if (p.puff) { ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (2 - p.l * .6), 0, 7); ctx.fill(); }
+      else { ctx.fillStyle = p.c; if (p.spark) ctx.fillRect(p.x, p.y, p.r * 2.5, p.r); else { ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); } }
+    }
+    ctx.globalAlpha = 1; parts = parts.filter(p => p.l > 0);
+    if (down && !finishing) { const t = TOOLS.find(q => q.id === tool), lv = st.tools[tool] || 1; ctx.strokeStyle = 'rgba(43,58,52,.6)'; ctx.lineWidth = 3 / vw.z; ctx.beginPath(); ctx.arc(down[0], down[1], t.r * (1 + .2 * (lv - 1)), 0, 7); ctx.stroke(); }
+    ctx.restore();
+  }
+  requestAnimationFrame(frame);
+}
+
+// ---------- fenêtres ----------
+function modal(html) { $('modal').querySelector('.box').innerHTML = html; $('modal').classList.add('on'); }
+function closeModal() { $('modal').classList.remove('on'); if (finishing && !st.job) { inst = null; finishing = false; } }
+$('modal').addEventListener('click', e => { if (e.target.closest('[data-close]')) { closeModal(); render(); } });
+
+// ---------- menu principal ----------
+function menuArt() {
+  const c = $('menuArt'), r = c.getBoundingClientRect(); if (!r.width) return;
+  const d = Math.min(devicePixelRatio || 1, 2); c.width = r.width * d; c.height = r.height * d;
+  const x = c.getContext('2d'); x.scale(d, d);
+  const g = x.createLinearGradient(0, 0, 0, r.height); g.addColorStop(0, '#fbf6ec'); g.addColorStop(1, '#efe4d0'); x.fillStyle = g; x.fillRect(0, 0, r.width, r.height);
+  // étagère avec trois objets, le premier à moitié sale
+  const sh = r.height * .5, sz = Math.min(r.width / 3.2, 170);
+  x.fillStyle = '#8a5a35'; x.fillRect(0, sh, r.width, 16); x.fillStyle = '#6a4225'; x.fillRect(0, sh + 16, r.width, 8);
+  ['clock', 'gramophone', 'robot'].forEach((id, i) => {
+    const o = byId(id), cx = r.width / 2 + (i - 1) * sz * 1.05 - sz / 2;
+    x.save(); x.translate(cx, sh - sz + 6); x.scale(sz / S, sz / S); o.draw(x); x.restore();
+    if (i === 0) { const ins = makeInstance(o, 42, true); const half = mk(); const hx = half.getContext('2d'); for (const k of LAYERS) hx.drawImage(ins.sides[0].L[k], 0, 0); hx.globalCompositeOperation = 'destination-in'; hx.fillRect(0, 0, S / 2, S); x.drawImage(half, cx, sh - sz + 6, sz, sz); }
+  });
+  x.fillStyle = '#e0a92e'; for (let i = 0; i < 26; i++) { const px = (i * 97 % 100) / 100 * r.width, py = (i * 53 % 100) / 100 * sh * .9; x.globalAlpha = .15 + (i % 3) * .1; x.beginPath(); x.arc(px, py, 1.5 + (i % 3), 0, 7); x.fill(); }
+  x.globalAlpha = 1;
+}
+$('play').onclick = () => {
+  snd.init();
+  $('menu').classList.remove('on'); $('game').classList.add('on');
+  // pourboires accumulés hors du jeu (3 h max)
+  const away = Math.min((Date.now() - st.lastSeen) / 60000, 180);
+  if (away > 1 && visitRate() > 0) { const g = visitRate() * away; st.pend += g; toast('Les visiteurs ont laissé ' + fmt(g) + ' pièces de pourboire'); }
+  if (st.job) openJob();
+  go(st.job ? 'atelier' : (st.inv.length || Object.keys(st.museum).length ? 'atelier' : 'brocante'));
+  if (!st.seen.intro) { st.seen.intro = 1; modal(`<h2>Bienvenue à Port-Marin</h2><p>Tu reprends le vieil atelier de restauration du village. Chaque objet oublié cache une histoire, et parfois une trouvaille.</p><p>Commence par la brocante : le premier objet est offert.</p><div class="btns"><button class="big" data-close>C'est parti</button></div>`); }
+  save();
+};
+$('menuBtn').onclick = () => { saveJob(); save(); $('game').classList.remove('on'); $('menu').classList.add('on'); updMenu(); requestAnimationFrame(menuArt); };
+$('reset').onclick = () => modal(`<h2>Nouvelle partie ?</h2><p>Ta progression actuelle sera effacée.</p><div class="btns"><button class="big" id="yesReset">Tout recommencer</button><button data-close>Annuler</button></div>`);
+document.addEventListener('click', e => { if (e.target.id === 'yesReset') { st = fresh(); inst = null; save(); closeModal(); updMenu(); } });
+function updMenu() { const started = st.seen.intro; $('play').textContent = started ? 'Continuer' : 'Jouer'; $('reset').style.display = started ? '' : 'none'; $('menuStats').innerHTML = started ? `<span><b>${st.lvl}</b>niveau</span><span><b>${fmt(st.coins)}</b>pièces</span><span><b>${Object.keys(st.museum).length}/${OBJ.length}</b>au musée</span>` : ''; $('menuStats').style.display = started ? '' : 'none'; }
+addEventListener('pagehide', () => { saveJob(); save(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { saveJob(); save(); } });
+setInterval(() => { if (view === 'musee' && $('game').classList.contains('on')) { const e = $('visitors').querySelector('small'); if (e) e.textContent = 'Pourboires en attente : ' + fmt(st.pend); $('collect').disabled = st.pend < 1; } hudTop(); }, 1000);
+updMenu();
+(document.fonts?.ready || Promise.resolve()).then(() => { menuArt(); });
+addEventListener('resize', () => { if ($('menu').classList.contains('on')) menuArt(); });
+requestAnimationFrame(frame);
+}

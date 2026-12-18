@@ -1,0 +1,31 @@
+# Restauro
+
+Jeu mobile de restauration d'objets anciens. Tu reprends l'atelier de **Port-Marin**, un village de bord de mer. Chaque objet que tu nettoies raconte l'histoire d'un habitant et cache parfois une trouvaille.
+
+## Jouer
+
+Le jeu tourne dans un navigateur, sans installation : ouvre `index.html` (ou sers le dossier avec `npx serve .`). Il est pensé pour un téléphone en mode portrait.
+
+## Ce qu'il y a dedans
+
+- **Atelier** : on frotte du doigt couche par couche (boue, poussière, graisse, rouille, peinture écaillée, ternissure), on zoome à deux doigts et on retourne l'objet pour nettoyer le verso. Les outils conseillés pour l'objet s'affichent en haut.
+- **11 outils** : soufflette, brosse, mousse, spray d'eau, ponceuse, pinceau et chiffon, plus 4 outils pro à débloquer (karcher, aérographe, ponceuse orbitale, polisseuse), chacun améliorable sur 3 niveaux.
+- **Brocante** : on achète des objets de 1 à 3 étoiles.
+- **Commandes** : des clients du village paient mieux que le marché.
+- **Musée** : 3 salles en étagères qu'on fait défiler, 4 collections qui donnent des bonus permanents, et des visiteurs qui laissent des pourboires.
+- **Progression** : le niveau d'atelier débloque les objets rares et les outils pro. La sauvegarde est automatique (localStorage).
+
+## Structure
+
+| Fichier | Rôle |
+|---|---|
+| `index.html` | Écrans (menu, atelier, brocante, commandes, musée, outils) |
+| `style.css` | Thème clair |
+| `objects.js` | Les 10 objets dessinés en canvas (recto et verso), leurs histoires, trouvailles et saletés |
+| `game.js` | Boucle de jeu : génération des saletés, outils, économie, musée, sauvegarde |
+
+Tout est en JavaScript sans dépendance ni étape de build.
+
+## Suite prévue
+
+Sons enregistrés par outil et musique douce, 20 objets puis plus, des lieux du village qui rouvrent avec les collections, puis l'emballage Android avec Capacitor.
