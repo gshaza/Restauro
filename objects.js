@@ -323,6 +323,170 @@
     { id: 'bell', name: 'Cloche de bateau', era: 'Cloche de la Marie-Jeanne, 1926', draw: bell, back: mirrorBack(bell, ['FONDERIE', 'DU PORT']), price: 160, tier: 2, layers: { tarnish: 1, dirt: .9 }, chip: '#8a5c18', find: 'Un ex-voto glissé à l\'intérieur', story: 'La cloche de la Marie-Jeanne, le plus vieux bateau du port. Elle sonnait le retour de pêche, et tout le village descendait sur le quai.' },
     { id: 'medal', name: 'Médaille de sauvetage', era: 'Remise en 1947', draw: medal, back: medalBack, price: 260, tier: 3, layers: { tarnish: 1, dust: .7, grease: .4 }, chip: '#8a5c18', find: 'Une coupure de journal pliée en quatre', story: 'Yvonne Le Bihan, 17 ans, a ramené à la nage deux pêcheurs tombés à l\'eau pendant la tempête du 12 août 1947. Elle n\'en a jamais parlé.' },
   ];
+  // ---------- objets spectaculaires (v6) ----------
+  const ol = (c, w = 3, col = 'rgba(30,24,20,.55)') => { c.lineWidth = w; c.strokeStyle = col; c.stroke(); };
+  const hl = (c, x, y, w, h, a = .5, r = 0) => { c.fillStyle = `rgba(255,255,255,${a})`; c.beginPath(); c.ellipse(x, y, w, h, r, 0, 7); c.fill(); };
+  function jukebox(c, b) {
+    const wood = met(c, 90, 0, 420, 0, ['#5a2a10', '#a8582a', '#d98a4a', '#a8582a', '#5a2a10']);
+    c.fillStyle = wood; c.beginPath(); c.moveTo(96, 470); c.lineTo(96, 210); c.bezierCurveTo(96, 60, 416, 60, 416, 210); c.lineTo(416, 470); c.closePath(); c.fill(); ol(c, 4);
+    // arche lumineuse
+    const neon = met(c, 0, 80, 0, 300, ['#ffe28a', '#ff9a3a', '#ff4f6a', '#a95cff']);
+    c.strokeStyle = neon; c.lineWidth = 18; c.beginPath(); c.moveTo(124, 300); c.lineTo(124, 210); c.bezierCurveTo(124, 92, 388, 92, 388, 210); c.lineTo(388, 300); c.stroke();
+    c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 4; c.beginPath(); c.moveTo(118, 300); c.lineTo(118, 210); c.bezierCurveTo(118, 86, 394, 86, 394, 210); c.stroke();
+    // vitre et disques
+    c.fillStyle = met(c, 0, 120, 0, 260, ['#2a1a3a', '#4a2a5a', '#1a1020']); c.beginPath(); c.moveTo(148, 260); c.lineTo(148, 214); c.bezierCurveTo(148, 118, 364, 118, 364, 214); c.lineTo(364, 260); c.closePath(); c.fill();
+    for (let i = 0; i < 5; i++) { c.fillStyle = '#111'; c.beginPath(); c.ellipse(186 + i * 35, 222, 26, 8, 0, 0, 7); c.fill(); c.fillStyle = '#c33b2e'; c.beginPath(); c.ellipse(186 + i * 35, 222, 7, 2.5, 0, 0, 7); c.fill(); }
+    c.strokeStyle = met(c, 0, 0, 512, 0, CHROME); c.lineWidth = 6; c.beginPath(); c.moveTo(256, 222); c.lineTo(300, 170); c.stroke();
+    hl(c, 200, 160, 40, 10, .25, -.4);
+    // grille de haut-parleur chromée
+    c.fillStyle = met(c, 0, 270, 0, 400, CHROME); c.beginPath(); c.roundRect(140, 276, 232, 120, 16); c.fill(); ol(c, 3);
+    c.fillStyle = '#3a2a3a'; for (let i = 0; i < 9; i++) { c.beginPath(); c.roundRect(156 + i * 23, 288, 12, 96, 6); c.fill(); }
+    c.fillStyle = 'rgba(255,255,255,.35)'; for (let i = 0; i < 9; i++) c.fillRect(158 + i * 23, 290, 3, 90);
+    // tubes colorés sur les côtés
+    for (const sx of [104, 384]) { const tg = c.createLinearGradient(sx, 0, sx + 24, 0); tg.addColorStop(0, '#2ad1ff'); tg.addColorStop(.5, '#d8fbff'); tg.addColorStop(1, '#1a8ad8'); c.fillStyle = tg; c.beginPath(); c.roundRect(sx, 310, 24, 150, 12); c.fill(); }
+    // boutons de sélection
+    if (!b) { c.fillStyle = '#fbf6ea'; c.beginPath(); c.roundRect(150, 410, 212, 44, 8); c.fill(); ol(c, 2);
+      c.fillStyle = '#c33b2e'; c.font = '800 14px Nunito'; c.textAlign = 'center'; c.fillText('A1  A2  B1  B2  C1  C2', 256, 438); }
+    c.fillStyle = met(c, 0, 460, 0, 480, CHROME); c.beginPath(); c.roundRect(90, 462, 332, 16, 4); c.fill();
+  }
+  function jukeboxBack(c) {
+    c.fillStyle = met(c, 90, 0, 420, 0, ['#4a220c', '#8a4820', '#b8743c', '#8a4820', '#4a220c']); c.beginPath(); c.moveTo(96, 470); c.lineTo(96, 210); c.bezierCurveTo(96, 60, 416, 60, 416, 210); c.lineTo(416, 470); c.closePath(); c.fill(); ol(c, 4);
+    c.fillStyle = '#3a2412'; c.beginPath(); c.roundRect(140, 180, 232, 240, 10); c.fill();
+    c.fillStyle = '#2a1a0c'; for (let y = 200; y < 400; y += 16) c.fillRect(156, y, 200, 7);
+    c.fillStyle = met(c, 0, 0, 512, 0, CHROME); for (const [x, y] of [[150, 190], [362, 190], [150, 410], [362, 410]]) circle(c, x, y, 6);
+    c.fillStyle = '#f3e6c8'; c.fillRect(196, 120, 120, 40); c.fillStyle = '#3a2412'; c.font = '800 13px Nunito'; c.textAlign = 'center'; c.fillText('MÉLODIA 100', 256, 138); c.fillText('110 V · 1956', 256, 154);
+  }
+  function scooter(c, b) {
+    const paint = (x0, y0, x1, y1) => met(c, x0, y0, x1, y1, ['#d6f4ec', '#7fd0c0', '#3a9a8a', '#8ad8c8']);
+    // roues
+    for (const [wx, wy] of [[130, 400], [390, 400]]) {
+      c.fillStyle = '#1d1d22'; circle(c, wx, wy, 56); c.fillStyle = '#2e2e34'; circle(c, wx, wy, 44);
+      c.fillStyle = met(c, wx - 30, wy - 30, wx + 30, wy + 30, CHROME); circle(c, wx, wy, 30); c.fillStyle = '#5c666e'; circle(c, wx, wy, 8);
+      c.strokeStyle = '#8a949c'; c.lineWidth = 3; for (let k = 0; k < 5; k++) { const a = k / 5 * 6.28; c.beginPath(); c.moveTo(wx + Math.cos(a) * 10, wy + Math.sin(a) * 10); c.lineTo(wx + Math.cos(a) * 26, wy + Math.sin(a) * 26); c.stroke(); }
+    }
+    // capot arrière bombé
+    c.fillStyle = paint(250, 250, 470, 420); c.beginPath(); c.moveTo(240, 390); c.bezierCurveTo(250, 270, 330, 240, 420, 260); c.bezierCurveTo(480, 280, 480, 380, 450, 392); c.closePath(); c.fill(); ol(c);
+    hl(c, 360, 285, 50, 14, .45, -.15);
+    // plancher et tablier
+    c.fillStyle = paint(150, 300, 260, 420); c.beginPath(); c.moveTo(150, 392); c.lineTo(250, 392); c.lineTo(250, 368); c.lineTo(176, 368); c.quadraticCurveTo(150, 300, 168, 160); c.lineTo(198, 150); c.quadraticCurveTo(190, 280, 210, 340); c.lineTo(150, 340); c.closePath(); c.fill(); ol(c);
+    // garde-boue avant
+    c.fillStyle = paint(80, 330, 180, 400); c.beginPath(); c.moveTo(78, 400); c.quadraticCurveTo(80, 330, 130, 328); c.quadraticCurveTo(180, 330, 182, 380); c.lineTo(160, 380); c.quadraticCurveTo(150, 350, 130, 350); c.quadraticCurveTo(104, 352, 100, 400); c.closePath(); c.fill(); ol(c);
+    // fourche et guidon
+    c.strokeStyle = met(c, 0, 0, 0, 512, CHROME); c.lineWidth = 10; c.lineCap = 'round'; c.beginPath(); c.moveTo(130, 370); c.lineTo(178, 150); c.stroke();
+    c.fillStyle = paint(140, 110, 240, 160); c.beginPath(); c.roundRect(140, 118, 96, 34, 14); c.fill(); ol(c, 2);
+    c.strokeStyle = '#2b2b30'; c.lineWidth = 12; c.beginPath(); c.moveTo(120, 128); c.lineTo(146, 130); c.moveTo(232, 130); c.lineTo(262, 124); c.stroke();
+    c.fillStyle = met(c, 0, 0, 512, 0, CHROME); circle(c, 188, 108, 22); c.fillStyle = '#fff6c8'; circle(c, 188, 108, 15); hl(c, 182, 102, 5, 4, .8);
+    // selle
+    c.fillStyle = met(c, 0, 230, 0, 270, ['#a8582a', '#6a3414']); c.beginPath(); c.moveTo(262, 262); c.quadraticCurveTo(300, 228, 390, 236); c.quadraticCurveTo(410, 246, 396, 262); c.closePath(); c.fill(); ol(c, 2);
+    c.fillStyle = met(c, 0, 0, 512, 0, CHROME); c.beginPath(); c.roundRect(400, 240, 60, 10, 4); c.fill();
+    if (!b) { c.fillStyle = '#fffdf8'; c.font = 'italic 700 22px Fraunces, serif'; c.textAlign = 'center'; c.fillText('Marina', 370, 330); }
+  }
+  function guitar(c, b) {
+    c.save(); c.translate(256, 256); c.scale(.86, .86); c.rotate(-.5); c.translate(-256, -226);
+    // manche et tête
+    c.fillStyle = met(c, 236, 0, 276, 0, ['#5a3416', '#8a5428', '#5a3416']); c.fillRect(240, 40, 32, 230);
+    c.fillStyle = '#1d1d22'; c.beginPath(); c.moveTo(232, 44); c.lineTo(280, 44); c.lineTo(286, -10); c.lineTo(228, -10); c.closePath(); c.fill();
+    c.fillStyle = met(c, 0, 0, 512, 0, CHROME); for (let i = 0; i < 3; i++) { circle(c, 222, 2 + i * 14, 6); circle(c, 290, 2 + i * 14, 6); }
+    c.fillStyle = '#e8e0c8'; for (let y = 60; y < 260; y += 22) c.fillRect(240, y, 32, 2);
+    c.fillStyle = '#fff'; for (const y of [104, 148, 192]) circle(c, 256, y - 10, 3);
+    // corps sunburst
+    const body = c.createRadialGradient(256, 360, 20, 256, 360, 150); body.addColorStop(0, '#ffd04a'); body.addColorStop(.55, '#e8701a'); body.addColorStop(.9, '#5a1a08'); body.addColorStop(1, '#2a0a04');
+    c.fillStyle = body; c.beginPath(); c.moveTo(256, 250); c.bezierCurveTo(330, 230, 380, 260, 360, 320); c.bezierCurveTo(350, 350, 400, 380, 390, 430); c.bezierCurveTo(380, 500, 132, 500, 122, 430); c.bezierCurveTo(112, 380, 162, 350, 152, 320); c.bezierCurveTo(132, 260, 182, 230, 256, 250); c.fill();
+    c.strokeStyle = '#f6efdd'; c.lineWidth = 5; c.stroke();
+    // plaque, micros, chevalet
+    c.fillStyle = '#f6efdd'; c.beginPath(); c.moveTo(270, 280); c.quadraticCurveTo(330, 290, 330, 360); c.lineTo(290, 420); c.lineTo(270, 330); c.closePath(); c.fill();
+    for (const y of [318, 370]) { c.fillStyle = met(c, 0, y, 0, y + 20, CHROME); c.beginPath(); c.roundRect(222, y, 68, 22, 4); c.fill(); c.fillStyle = '#5c666e'; for (let i = 0; i < 6; i++) circle(c, 230 + i * 10.5, y + 11, 2.5); }
+    c.fillStyle = met(c, 0, 0, 512, 0, CHROME); c.fillRect(226, 412, 60, 10);
+    c.strokeStyle = 'rgba(240,240,240,.9)'; c.lineWidth = 1.2; for (let i = 0; i < 6; i++) { c.beginPath(); c.moveTo(247 + i * 3.6, 20); c.lineTo(234 + i * 8.8, 416); c.stroke(); }
+    c.fillStyle = '#f6efdd'; for (const [x, y] of [[340, 400], [352, 430], [320, 440]]) circle(c, x, y, 7);
+    hl(c, 190, 400, 22, 50, .25, .3);
+    c.restore();
+  }
+  function guitarBack(c) {
+    c.save(); c.translate(256, 256); c.scale(.86, .86); c.rotate(.5); c.translate(-256, -226);
+    c.fillStyle = met(c, 236, 0, 276, 0, ['#5a3416', '#8a5428', '#5a3416']); c.fillRect(240, 40, 32, 230);
+    c.fillStyle = '#1d1d22'; c.beginPath(); c.moveTo(232, 44); c.lineTo(280, 44); c.lineTo(286, -10); c.lineTo(228, -10); c.closePath(); c.fill();
+    const body = c.createRadialGradient(256, 360, 20, 256, 360, 150); body.addColorStop(0, '#8a4a20'); body.addColorStop(1, '#3a1608');
+    c.fillStyle = body; c.beginPath(); c.moveTo(256, 250); c.bezierCurveTo(330, 230, 380, 260, 360, 320); c.bezierCurveTo(350, 350, 400, 380, 390, 430); c.bezierCurveTo(380, 500, 132, 500, 122, 430); c.bezierCurveTo(112, 380, 162, 350, 152, 320); c.bezierCurveTo(132, 260, 182, 230, 256, 250); c.fill();
+    c.strokeStyle = '#f6efdd'; c.lineWidth = 5; c.stroke();
+    c.fillStyle = '#2a0a04'; c.beginPath(); c.roundRect(200, 330, 112, 80, 8); c.fill(); c.fillStyle = met(c, 0, 0, 512, 0, CHROME); for (const [x, y] of [[208, 338], [304, 338], [208, 402], [304, 402]]) circle(c, x, y, 4);
+    c.fillStyle = '#f3e6c8'; c.font = '800 12px Nunito'; c.textAlign = 'center'; c.fillText('SÉRIE 59 · N° 0417', 256, 300);
+    c.restore();
+  }
+  function phone(c, b) {
+    const red = (y0, y1) => met(c, 0, y0, 0, y1, ['#ff7a6a', '#d32a1e', '#7a1008']);
+    // combiné
+    c.fillStyle = red(70, 160); c.beginPath(); c.moveTo(96, 150); c.quadraticCurveTo(80, 90, 130, 84); c.quadraticCurveTo(256, 60, 382, 84); c.quadraticCurveTo(432, 90, 416, 150); c.lineTo(370, 160); c.quadraticCurveTo(256, 130, 142, 160); c.closePath(); c.fill(); ol(c);
+    hl(c, 200, 88, 60, 7, .45);
+    // corps
+    c.fillStyle = red(170, 440); c.beginPath(); c.moveTo(70, 440); c.lineTo(120, 200); c.quadraticCurveTo(256, 160, 392, 200); c.lineTo(442, 440); c.closePath(); c.fill(); ol(c);
+    c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(70, 430, 372, 12);
+    hl(c, 150, 300, 14, 90, .3, .2);
+    // cadran
+    c.fillStyle = met(c, 180, 220, 330, 420, CHROME); circle(c, 256, 320, 102);
+    c.fillStyle = '#fbf6ea'; circle(c, 256, 320, 84);
+    c.fillStyle = met(c, 180, 230, 330, 410, ['#ffffffcc', '#dfe6ea88']); circle(c, 256, 320, 84);
+    c.fillStyle = '#fbf6ea'; c.strokeStyle = '#8a949c'; c.lineWidth = 3;
+    for (let i = 0; i < 10; i++) { const a = -1.2 - i * .5; const hx = 256 + Math.cos(a) * 62, hy = 320 + Math.sin(a) * 62; c.fillStyle = '#d32a1e'; circle(c, hx, hy, 15); c.fillStyle = '#fbf6ea'; circle(c, hx, hy, 12); c.fillStyle = '#2b2b30'; c.font = '800 13px Nunito'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String((i + 1) % 10), hx, hy + 1); }
+    c.fillStyle = met(c, 0, 0, 512, 0, CHROME); circle(c, 256, 320, 26);
+    if (!b) { c.fillStyle = '#2b2b30'; c.font = '800 11px Nunito'; c.fillText('PORT-MARIN 27', 256, 321); }
+    c.strokeStyle = met(c, 0, 0, 512, 0, CHROME); c.lineWidth = 5; c.beginPath(); c.moveTo(330, 240); c.lineTo(352, 222); c.stroke();
+  }
+  function phoneBack(c) {
+    c.fillStyle = met(c, 0, 70, 0, 160, ['#c8443a', '#8a1a10']); c.beginPath(); c.moveTo(96, 150); c.quadraticCurveTo(80, 90, 130, 84); c.quadraticCurveTo(256, 60, 382, 84); c.quadraticCurveTo(432, 90, 416, 150); c.lineTo(370, 160); c.quadraticCurveTo(256, 130, 142, 160); c.closePath(); c.fill(); ol(c);
+    c.fillStyle = met(c, 0, 170, 0, 440, ['#c8443a', '#8a1a10', '#5a0a04']); c.beginPath(); c.moveTo(70, 440); c.lineTo(120, 200); c.quadraticCurveTo(256, 160, 392, 200); c.lineTo(442, 440); c.closePath(); c.fill(); ol(c);
+    c.fillStyle = '#5a0a04'; for (let y = 260; y < 400; y += 14) c.fillRect(180, y, 152, 6);
+    c.strokeStyle = '#2b2b30'; c.lineWidth = 8; c.lineCap = 'round'; c.beginPath(); c.moveTo(256, 430); c.bezierCurveTo(256, 470, 340, 470, 360, 500); c.stroke();
+    c.fillStyle = '#f3e6c8'; c.fillRect(206, 210, 100, 30); c.fillStyle = '#5a0a04'; c.font = '800 12px Nunito'; c.textAlign = 'center'; c.fillText('PTT · MODÈLE 1955', 256, 230);
+  }
+  function typewriter(c, b) {
+    const body = (y0, y1) => met(c, 0, y0, 0, y1, ['#5a6a5a', '#2e3a32', '#1d2620']);
+    // chariot et rouleau
+    c.fillStyle = met(c, 0, 100, 0, 150, ['#3a3a40', '#111', '#3a3a40']); c.beginPath(); c.roundRect(70, 108, 372, 40, 20); c.fill();
+    c.fillStyle = met(c, 0, 0, 512, 0, CHROME); c.beginPath(); c.roundRect(52, 116, 26, 24, 8); c.roundRect(434, 116, 26, 24, 8); c.fill();
+    c.strokeStyle = met(c, 0, 0, 512, 0, CHROME); c.lineWidth = 6; c.beginPath(); c.moveTo(60, 116); c.lineTo(30, 80); c.stroke();
+    // feuille
+    c.fillStyle = '#fffdf6'; c.beginPath(); c.moveTo(170, 112); c.lineTo(180, 30); c.lineTo(332, 30); c.lineTo(342, 112); c.fill(); ol(c, 1.5, '#cfc6b4');
+    if (!b) { c.fillStyle = '#2b2b30'; c.font = '700 11px Courier New, monospace'; c.textAlign = 'left'; c.fillText('Chère Simone,', 192, 52); c.fillText('le port est en fête...', 192, 68); }
+    // corps
+    c.fillStyle = body(150, 420); c.beginPath(); c.moveTo(90, 420); c.lineTo(110, 160); c.lineTo(402, 160); c.lineTo(422, 420); c.closePath(); c.fill(); ol(c);
+    c.fillStyle = '#c9a246'; c.fillRect(150, 176, 212, 4);
+    hl(c, 160, 210, 50, 8, .25);
+    // corbeille de barres à caractères
+    c.fillStyle = '#111'; c.beginPath(); c.ellipse(256, 210, 90, 34, 0, Math.PI, 0); c.fill();
+    c.strokeStyle = '#8a949c'; c.lineWidth = 2; for (let i = 0; i < 18; i++) { const a = Math.PI + (i + .5) / 18 * Math.PI; c.beginPath(); c.moveTo(256 + Math.cos(a) * 30, 210 + Math.sin(a) * 10); c.lineTo(256 + Math.cos(a) * 84, 210 + Math.sin(a) * 30); c.stroke(); }
+    // clavier
+    const rows = [11, 11, 10, 9];
+    rows.forEach((n, r) => { for (let i = 0; i < n; i++) { const kx = 256 + (i - (n - 1) / 2) * 27 + r * 4, ky = 262 + r * 30; c.fillStyle = met(c, 0, 0, 512, 0, CHROME); circle(c, kx, ky, 12); c.fillStyle = '#1d1d22'; circle(c, kx, ky, 10); if (!b) { c.fillStyle = '#f3efe6'; c.font = '800 10px Nunito'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('AZERTYUIOPQSDFGHJKLMWXCVBN'[(r * 9 + i) % 26], kx, ky + 1); } } });
+    c.fillStyle = met(c, 0, 0, 512, 0, CHROME); c.beginPath(); c.roundRect(176, 384, 160, 16, 8); c.fill();
+    if (!b) { c.fillStyle = '#c9a246'; c.font = 'italic 700 18px Fraunces, serif'; c.textAlign = 'center'; c.fillText('Olympe', 256, 152); }
+  }
+  function microphone(c, b) {
+    // pied
+    c.fillStyle = met(c, 0, 440, 0, 480, CHROME); c.beginPath(); c.ellipse(256, 460, 110, 22, 0, 0, 7); c.fill(); ol(c, 2);
+    c.strokeStyle = met(c, 240, 0, 272, 0, CHROME); c.lineWidth = 16; c.beginPath(); c.moveTo(256, 450); c.lineTo(256, 330); c.stroke();
+    // étrier
+    c.strokeStyle = met(c, 0, 0, 512, 0, CHROME); c.lineWidth = 12; c.beginPath(); c.arc(256, 210, 118, .4, Math.PI - .4); c.stroke();
+    c.fillStyle = '#2b2b30'; circle(c, 148, 258, 12); circle(c, 364, 258, 12);
+    // capsule : grille ovale à lamelles
+    const cap = met(c, 160, 0, 352, 0, ['#8a949c', '#ffffff', '#c9d0d6', '#6d7880', '#e6ebee']);
+    c.fillStyle = cap; c.beginPath(); c.ellipse(256, 200, 96, 140, 0, 0, 7); c.fill(); ol(c, 4);
+    c.save(); c.beginPath(); c.ellipse(256, 200, 80, 124, 0, 0, 7); c.clip();
+    c.fillStyle = '#3a3a40'; c.fillRect(150, 60, 212, 280);
+    for (let y = 72; y < 330; y += 12) { c.fillStyle = met(c, 0, y, 0, y + 8, CHROME); c.fillRect(150, y, 212, 7); }
+    c.restore();
+    c.fillStyle = met(c, 0, 190, 0, 212, BRASS); c.fillRect(158, 192, 196, 18);
+    if (!b) { c.fillStyle = '#5a3a10'; c.font = '800 12px Nunito'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('RADIO PORT-MARIN', 256, 202); }
+    hl(c, 214, 130, 14, 50, .45, .2);
+  }
+  const COOL_OBJECTS = [
+    { id: 'phone', name: 'Téléphone à cadran', era: 'Téléphone de la poste, 1955', draw: phone, back: phoneBack, price: 90, tier: 1, layers: { dust: .9, grease: .5, chips: .5 }, chip: '#e8e0d0', find: 'Un numéro griffonné sous le socle : 27, Port-Marin', story: 'Le seul téléphone du village pendant dix ans, au bureau de poste. On venait de loin pour appeler les marins en mer par radio.' },
+    { id: 'typewriter', name: 'Machine à écrire', era: 'Machine de journaliste, 1952', draw: typewriter, back: mirrorBack(typewriter, ['OLYMPE', 'PARIS']), price: 130, tier: 2, layers: { dust: 1, grease: .6, rust: .5 }, chip: '#9aa3ab', find: 'Une lettre jamais envoyée, encore dans le rouleau', story: 'La machine de Simone, la photographe du journal. Elle tapait ses articles la nuit, fenêtre ouverte sur le port.' },
+    { id: 'microphone', name: 'Micro de radio', era: 'Micro de Radio Port-Marin, 1949', draw: microphone, back: mirrorBack(microphone, ['RADIO', 'PORT-MARIN']), price: 150, tier: 2, layers: { tarnish: .9, dust: .8 }, chip: '#8a949c', find: 'Une carte de programme : « Le bal du samedi en direct »', story: 'Le micro de la petite radio locale. Chaque samedi soir, il retransmettait le bal de l\'hôtel de la Plage dans toutes les cuisines du village.' },
+    { id: 'guitar', name: 'Guitare électrique', era: 'Guitare « Série 59 », 1959', draw: guitar, back: guitarBack, price: 220, tier: 3, layers: { dust: .9, chips: .7, tarnish: .6 }, chip: '#e8c890', find: 'Un médiator gravé « Les Mouettes »', story: 'La guitare du groupe Les Mouettes, qui a fait danser tout le port l\'été 1963. Le guitariste est devenu pêcheur, mais ne l\'a jamais vendue.' },
+    { id: 'scooter', name: 'Scooter Marina', era: 'Scooter de livraison, 1961', draw: scooter, back: mirrorBack(scooter, ['MARINA', '125 CM³']), price: 340, tier: 3, layers: { dirt: 1, rust: .8, chips: .7, grease: .5 }, chip: '#9aa3ab', find: 'Les clés, avec un porte-clés de la boulangerie', story: 'Le scooter du livreur de la boulangerie Kervella. Il faisait le tour du village à 6 h, et on l\'entendait arriver de loin.' },
+    { id: 'jukebox', name: 'Juke-box', era: 'Juke-box du café du port, 1956', draw: jukebox, back: jukeboxBack, price: 480, tier: 3, layers: { dust: 1, grease: .7, tarnish: .7, chips: .5 }, chip: '#d9b48a', find: 'Un 45 tours rare coincé dans le mécanisme', story: 'Le juke-box du Café du Port. Pour une pièce, il jouait trois chansons, et Marcel le débranchait toujours à minuit pile.' },
+  ];
   // tier : débloqué selon la réputation du musée
   window.RESTAURO_OBJECTS = [
     { id: 'plaque', find: 'Une photo de mariage glissée derrière la plaque', story: "Marcel tenait le Café du Port. Chaque matin, il accrochait cette plaque avant d'ouvrir. Sa fille l'a gardée quand le café a fermé, en 1979.", name: 'Plaque émaillée', era: 'Café du port, 1952', draw: plaque, back: plaqueBack, price: 20, tier: 0, layers: { dirt: 1, rust: .6, chips: .6 }, chip: '#8f979e' },
@@ -336,6 +500,6 @@
     { id: 'gramophone', find: 'Un disque de valse, 78 tours', story: "Le gramophone du bal du samedi, à l'hôtel de la Plage. On dit que la moitié des couples du village s'y sont rencontrés.", name: 'Gramophone', era: 'Pavillon en laiton, 1910', draw: gramophone, back: mirrorBack(gramophone, ['DUVAL ET FILS', 'PARIS 1910']), price: 200, tier: 3, layers: { dust: 1, tarnish: .9, chips: .5 }, chip: '#e2c38e' },
     { id: 'helmet', find: 'Une plaque gravée : Scaphandrier Le Goff', story: "Yves Le Goff a remonté avec ce casque la cloche de l'ancienne église engloutie. Elle sonne aujourd'hui sur la place du port.", name: 'Casque de scaphandrier', era: 'Marine marchande, 1934', draw: helmet, back: mirrorBack(helmet, ['ATELIERS', 'LE GOFF']), price: 320, tier: 3, layers: { dirt: 1, tarnish: 1 }, chip: '#8a5c18' },
   ];
-  window.RESTAURO_OBJECTS.push(...NEW_OBJECTS);
+  window.RESTAURO_OBJECTS.push(...NEW_OBJECTS, ...COOL_OBJECTS);
   window.RESTAURO_TIERS = [0, 3, 8, 15]; // réputation nécessaire par palier
 })();

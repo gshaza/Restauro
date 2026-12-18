@@ -12,7 +12,7 @@ Le jeu tourne dans un navigateur, sans installation : ouvre `index.html` (ou ser
 - **11 outils** : soufflette, brosse, mousse, spray d'eau, ponceuse, pinceau et chiffon, plus 4 outils pro à débloquer (karcher, aérographe, ponceuse orbitale, polisseuse), chacun améliorable sur 3 niveaux.
 - **Brocante** : on achète des objets de 1 à 3 étoiles.
 - **Commandes** : des clients du village paient mieux que le marché.
-- **Musée** : une étagère par collection (5 collections, 18 objets) qu'on fait défiler, des bonus permanents et des visiteurs qui laissent des pourboires.
+- **Musée** : une étagère par collection (7 collections, 24 objets) qu'on fait défiler, des bonus permanents et des visiteurs qui laissent des pourboires.
 - **Réglages** : son, vibrations, recommencer la partie.
 - **Progression** : le niveau d'atelier débloque les objets rares et les outils pro. La sauvegarde est automatique (localStorage).
 
@@ -22,7 +22,7 @@ Le jeu tourne dans un navigateur, sans installation : ouvre `index.html` (ou ser
 |---|---|
 | `index.html` | Écrans (menu, atelier, brocante, commandes, musée, outils) |
 | `style.css` | Thème clair |
-| `objects.js` | Les 18 objets dessinés en canvas (recto et verso), leurs histoires, trouvailles et saletés |
+| `objects.js` | Les 24 objets dessinés en canvas (recto et verso), leurs histoires, trouvailles et saletés |
 | `game.js` | Boucle de jeu : génération des saletés, outils, économie, musée, sauvegarde |
 
 Tout est en JavaScript sans dépendance ni étape de build.
