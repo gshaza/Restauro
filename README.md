@@ -61,3 +61,9 @@ Sons enregistrés par outil et musique douce, 20 objets puis plus, des lieux du 
 - Accueil : montre à gousset en laiton dessinée de façon réaliste (boîtier, chaîne, cadran émaillé, verre), à moitié patinée.
 - Difficulté de nettoyage intermédiaire (TOUGH [.3, .26, .22, .19]).
 - Passé 80 % d'une saleté, les restes brillent en doré et partent plus vite (pinceau 1,2x plus large, 1,5x plus efficace).
+
+## Nouveautés v12
+- Réglages : « Mode test : niveau max » (niveau 10, 50 000 pièces, tout débloqué).
+- Nettoyage un peu plus facile (TOUGH [.42, .36, .31, .27]).
+- Accueil animé : une peau de chamois nettoie la montre en boucle, éclats, titre doré qui miroite.
+- Atelier redessiné : mur en plâtre patiné, lambris, fenêtre à carreaux, panneau perforé avec les vrais outils, bocaux, établi en bois veiné, lampe suspendue et lumière chaude.
