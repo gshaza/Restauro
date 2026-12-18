@@ -81,3 +81,8 @@ Sons enregistrés par outil et musique douce, 20 objets puis plus, des lieux du 
 
 - Accueil et atelier entièrement en 3D réaliste, rendus d'un seul tenant : mur de briques, étagère garnie d'objets, lampe d'atelier, établi en bois (plus de mélange photo et dessin).
 - 22 nouveaux objets 3D en HD (64 au total) : statues en bronze, vase bleu et blanc, jeu d'échecs, baladeur, lampe de signal, caisse à outils, etc.
+
+## Nouveautés v15
+
+- Avancement clair : une barre « Propre à X % » pour tout l'objet, avec Recto et Verso, et une mini-barre par saleté qui atteint pile 100 %.
+- Outils en 3D réaliste à la place des icônes : Brosse, Éponge, Savon, Eau, Pinceau, Chiffon, puis Perceuse brosse, Dégraissant et Pâte à polir. Le plumeau est retiré.

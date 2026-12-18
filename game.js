@@ -6,16 +6,15 @@ const LAYERS = ['chips', 'rust', 'tarnish', 'grease', 'dirt', 'dust']; // de bas
 const LNAME = { dirt: 'Boue', rust: 'Rouille', chips: 'Peinture', tarnish: 'Ternissure', grease: 'Graisse', dust: 'Poussière', foam: 'Savon' };
 const LCOL = { dirt: '#6b5a3c', rust: '#a8571e', chips: '#9aa3ab', tarnish: '#7f8a6a', grease: '#2e2a22', dust: '#cfc8ba', foam: '#bfe3f7' };
 const TOOLS = [
-  { id: 'blower', name: 'Plumeau', ico: '🪶', base: true, r: 62, eff: { dust: .45 }, snd: [700, .8], col: '#8fd0ff' },
-  { id: 'brush', name: 'Brosse', ico: '🪥', base: true, r: 30, eff: { dirt: .5, dust: .3 }, snd: [900, 1], col: '#c8a46a' },
-  { id: 'foam', name: 'Savon', ico: '🧼', base: true, r: 36, eff: {}, snd: [300, .5], col: '#ffffff', help: 'Savon : étale-le sur la graisse, puis rince à l\'eau.' },
-  { id: 'spray', name: 'Eau', ico: '💧', base: true, r: 42, eff: { foam: .55, dirt: .12, dust: .3 }, snd: [3800, .7], col: '#5cc8ff' },
-  { id: 'sander', name: 'Éponge', ico: '🧽', base: true, r: 24, eff: { rust: .2, dirt: .15 }, snd: [1100, .8], col: '#d9a740' },
-  { id: 'paint', name: 'Pinceau', ico: '🖌️', base: true, r: 20, eff: { chips: .32 }, snd: [500, .4], col: '#c33b2e' },
-  { id: 'cloth', name: 'Chiffon', ico: '🧻', base: true, r: 38, eff: { tarnish: .13, dust: .2 }, snd: [1500, .5], col: '#e8e0d0' },
-  { id: 'karcher', name: 'Jet d\'eau', ico: '🚿', base: false, lvl: 2, cost: 250, r: 54, eff: { dirt: 1, foam: 1, dust: .8, grease: .12 }, snd: [400, 1.5], col: '#f0c330' },
-  { id: 'orbital', name: 'Ponceuse', ico: '🌀', base: false, lvl: 4, cost: 650, r: 40, eff: { rust: .42, dirt: .3, chips: .3 }, snd: [900, .9], col: '#ff8a3d' },
-  { id: 'polisher', name: 'Polisseuse', ico: '✨', base: false, lvl: 5, cost: 900, r: 54, eff: { tarnish: .4 }, snd: [1100, 1], col: '#b0e0a0' },
+  { id: 'brush', name: 'Brosse', base: true, r: 30, eff: { dirt: .5, dust: .45 }, snd: [900, 1], col: '#c8a46a' },
+  { id: 'sander', name: 'Éponge', base: true, r: 26, eff: { rust: .2, dirt: .15 }, snd: [1100, .8], col: '#d9a740' },
+  { id: 'foam', name: 'Savon', base: true, r: 36, eff: {}, snd: [300, .5], col: '#ffffff', help: 'Savon : étale-le sur la graisse, puis rince à l\'eau.' },
+  { id: 'spray', name: 'Eau', base: true, r: 42, eff: { foam: .55, dirt: .12, dust: .3 }, snd: [3800, .7], col: '#5cc8ff' },
+  { id: 'paint', name: 'Pinceau', base: true, r: 20, eff: { chips: .32 }, snd: [500, .4], col: '#c33b2e' },
+  { id: 'cloth', name: 'Chiffon', base: true, r: 38, eff: { tarnish: .13, dust: .25 }, snd: [1500, .5], col: '#e8e0d0' },
+  { id: 'karcher', name: 'Perceuse brosse', base: false, lvl: 2, cost: 250, r: 46, eff: { dirt: .9, dust: .8, rust: .4, chips: .3 }, snd: [400, 1.5], col: '#f0c330' },
+  { id: 'orbital', name: 'Dégraissant', base: false, lvl: 4, cost: 650, r: 50, eff: { grease: .35, foam: 1, dirt: .3 }, snd: [3200, .7], col: '#5cc8ff' },
+  { id: 'polisher', name: 'Pâte à polir', base: false, lvl: 5, cost: 900, r: 50, eff: { tarnish: .4 }, snd: [1100, 1], col: '#b0e0a0' },
 ];
 const SETS = [
   { name: 'Le port', ids: ['lantern', 'oilcan', 'lifebuoy', 'compass', 'woodlantern', 'binocular', 'megaphone', 'thermos', 'signal', 'shark', 'ray'], bonus: 'Outils 15 % plus efficaces', key: 'tool' },
@@ -34,9 +33,9 @@ const xpNeed = l => Math.round(40 * Math.pow(l, 1.5));
 
 // ---------- état ----------
 const KEY = 'restauro-v4'; // v4 : nouveau catalogue d'objets HD
-const fresh = () => ({ coins: 60, xp: 0, lvl: 1, tools: { blower: 1, brush: 1, foam: 1, spray: 1, sander: 1, paint: 1, cloth: 1 }, inv: [], museum: {}, orders: [], offers: [], job: null, lastSeen: Date.now(), tip: 0, pend: 0, seen: {}, firstFree: true, opt: { sound: true, vib: true } });
+const fresh = () => ({ coins: 60, xp: 0, lvl: 1, tools: { brush: 1, foam: 1, spray: 1, sander: 1, paint: 1, cloth: 1 }, inv: [], museum: {}, orders: [], offers: [], job: null, lastSeen: Date.now(), tip: 0, pend: 0, seen: {}, firstFree: true, opt: { sound: true, vib: true } });
 let st = fresh();
-function load() { try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) { st = Object.assign(fresh(), s); st.tools = Object.assign(fresh().tools, s.tools); delete st.tools.airbrush; if (st.job && !Array.isArray(st.job.saved)) { delete st.job.saved; delete st.job.init; } } } catch (e) {} }
+function load() { try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) { st = Object.assign(fresh(), s); st.tools = Object.assign(fresh().tools, s.tools); delete st.tools.airbrush; delete st.tools.blower; if (st.job && !Array.isArray(st.job.saved)) { delete st.job.saved; delete st.job.init; } } } catch (e) {} }
 function save() { st.lastSeen = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
 load();
 const hot = window.claude?.hot;
@@ -276,9 +275,9 @@ const snd = {
   // un son par outil : type de filtre, moteur, bulles, grincement
   VOICE: {
     blower: { ft: 'lowpass', q: .7 }, brush: { ft: 'bandpass', q: 1.4, wob: 14 }, foam: { ft: 'lowpass', q: .7, pops: .5 },
-    spray: { ft: 'highpass', q: .7 }, sander: { ft: 'bandpass', q: .7, motor: 92, am: 16, lp: 1800 }, paint: { ft: 'lowpass', q: .8 },
+    spray: { ft: 'highpass', q: .7 }, sander: { ft: 'bandpass', q: 1.1, wob: 10 }, paint: { ft: 'lowpass', q: .8 },
     cloth: { ft: 'bandpass', q: 3, squeak: .06 }, karcher: { ft: 'highpass', q: .8, motor: 62 }, airbrush: { ft: 'highpass', q: .7 },
-    orbital: { ft: 'bandpass', q: .6, motor: 120, am: 22, lp: 1500 }, polisher: { ft: 'lowpass', q: .7, motor: 70, am: 6, lp: 900 },
+    orbital: { ft: 'highpass', q: .7 }, polisher: { ft: 'bandpass', q: 2.5, squeak: .04 },
   },
   tool(id, v, hz, active) {
     if (!this.ac) return; const vc = this.VOICE[id] || {}, t = this.ac.currentTime, off = st.opt?.sound === false;
@@ -405,7 +404,7 @@ function render() {
   if (view === 'outils') renderTools();
   if (view === 'atelier') {
     $('empty').style.display = st.job ? 'none' : 'block'; $('flipBtn').style.display = st.job ? '' : 'none';
-    if (st.job) renderToolbar(); else { $('jobName').textContent = 'Ton atelier'; $('jobStars').textContent = ''; $('layerChips').innerHTML = ''; $('toolbar').innerHTML = ''; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); }
+    if (st.job) renderToolbar(); else { $('jobName').textContent = 'Ton atelier'; $('jobStars').textContent = ''; $('layerChips').innerHTML = ''; $('cleanBar').style.display = 'none'; $('toolbar').innerHTML = ''; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); }
     requestAnimationFrame(resize);
   }
 }
@@ -540,14 +539,15 @@ $('toolShop').addEventListener('click', e => {
 function lg(x, y0, y1, a, b) { const g = x.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, a); g.addColorStop(1, b); return g; }
 function rr(x, X, Y, W, H, R, fill, stroke) { x.beginPath(); x.roundRect(X, Y, W, H, R); x.fillStyle = fill; x.fill(); if (stroke) { x.strokeStyle = stroke; x.lineWidth = 2; x.stroke(); } }
 const OUT = '#2a211c';
-const toolIco = id => (TOOLS.find(t => t.id === id) || {}).ico || '•';
+// outils : rendus 3D (assets/tools)
+const TIMG = {}; for (const t of TOOLS) { TIMG[t.id] = new Image(); TIMG[t.id].src = `assets/tools/${t.id}.webp`; TIMG[t.id].onload = () => { if (typeof renderToolbar === 'function' && st.job) renderToolbar(); }; }
 function drawTool(x, id, t = 0, act = 0) {
-  x.save(); x.rotate(.7 + Math.sin(t * 24) * .12 * act); x.font = '64px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
-  x.fillText(toolIco(id), 26 + Math.sin(t * 30) * 3 * act, -26); x.restore();
+  const im = TIMG[id]; if (!im || !im.complete) return;
+  x.save(); x.rotate(.7 + Math.sin(t * 24) * .06 * act); x.drawImage(im, -6 + Math.sin(t * 30) * 2 * act, -84, 90, 90); x.restore();
 }
 function toolIcon(c, id) {
-  const x = c.getContext('2d'), s = c.width; x.clearRect(0, 0, s, s);
-  x.font = Math.round(s * .62) + 'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(toolIco(id), s / 2, s / 2 + s * .04);
+  const x = c.getContext('2d'), s = c.width, im = TIMG[id]; x.clearRect(0, 0, s, s);
+  if (im && im.complete && im.naturalWidth) { x.imageSmoothingQuality = 'high'; x.drawImage(im, s * .04, s * .04, s * .92, s * .92); }
 }
 
 // ---------- établi ----------
@@ -578,7 +578,7 @@ function openJob() {
   }
   before = composite(makeInstance(o, st.job.seed, true), S, 0);
   vw.z = 1; vw.px = 0; vw.py = 0;
-  $('jobName').textContent = o.name; $('jobStars').innerHTML = `<span class="stars">${stars(st.job.stars)}</span>`;
+  $('jobName').textContent = o.name; $('cleanBar').style.display = ''; $('jobStars').innerHTML = `<span class="stars">${stars(st.job.stars)}</span>`;
   measure();
   const top = topLayer();
   tool = bestTool(top) || 'brush';
@@ -626,10 +626,10 @@ function renderToolbar() {
   const sl = sideLeft[inst.cur], init = st.job.init?.[inst.cur] || {};
   const ks = LAYERS.slice().reverse().filter(k => (init[k] || 0) > 0);
   if ((sl.foam || 0) > .01) ks.push('foam');
-  $('layerChips').innerHTML = '<span class="lbl">Recommandés</span>' + ks.map(k => {
-    const ok = (sl[k] || 0) <= .03, p = Math.round(Math.max(0, 1 - (sl[k] || 0) / (init[k] || 1)) * 100), t = bestTool(k), tn = TOOLS.find(x => x.id === t)?.name || '';
-    const state = k === 'foam' ? (ok ? 'rincée ✓' : 'à rincer') : k === 'grease' && !ok ? 'puis rincer · ' + Math.min(99, p) + ' %' : ok ? '✓' : Math.min(99, p) + ' %';
-    return `<button class="chip${ok ? ' ok' : ''}${t === tool ? ' cur' : ''}" data-t="${t}"><canvas width="52" height="52" data-tool="${t}"></canvas><span>${esc(tn)}<small>${LNAME[k]} ${state}</small></span></button>`;
+  $('layerChips').innerHTML = '<span class="lbl">' + (inst.cur ? 'Verso' : 'Recto') + '</span>' + ks.map(k => {
+    const ok = (sl[k] || 0) <= .03, p = k === 'foam' ? (ok ? 100 : 0) : Math.floor(prog(inst.cur, k) * 100), t = bestTool(k), tn = TOOLS.find(x => x.id === t)?.name || '';
+    const state = k === 'foam' ? (ok ? '✓' : 'à rincer') : ok ? '✓' : p + ' %';
+    return `<button class="chip${ok ? ' ok' : ''}${t === tool ? ' cur' : ''}" data-t="${t}"><canvas width="52" height="52" data-tool="${t}"></canvas><span>${esc(tn)}<small>${LNAME[k]} · ${state}</small><em class="mini"><i style="width:${p}%"></i></em></span></button>`;
   }).join('');
   $('layerChips').querySelectorAll('[data-tool]').forEach(c => toolIcon(c, c.dataset.tool));
   const other = 1 - inst.cur, od = sideDone(other);
@@ -650,6 +650,16 @@ function frac(c, mc) {
 }
 const nearDone = (si, k) => { const i0 = st.job?.init?.[si]?.[k] || 0, l = sideLeft[si][k] || 0; return i0 > .03 && l > .03 && l <= i0 * .2; };
 const hlC = mk(), hlx = hlC.getContext('2d');
+// avancement 0..1 d'une saleté : 100 % pile quand elle compte comme finie (≤ 3 %)
+const prog = (si, k) => { const i0 = st.job?.init?.[si]?.[k] || 0, l = sideLeft[si][k] || 0; return i0 <= .03 || l <= .03 ? 1 : Math.max(0, Math.min(.99, (i0 - l) / (i0 - .03))); };
+const sideProg = si => { let w = 0, a = 0; for (const k of LAYERS) { const i0 = st.job?.init?.[si]?.[k] || 0; if (i0 > .03) { w += i0; a += i0 * prog(si, k); } } return w ? a / w : 1; };
+function updCleanBar() {
+  const e = $('cleanBar'); if (!e || !inst || !st.job?.init) return;
+  const p0 = sideProg(0), p1 = sideProg(1), d0 = sideDone(0), d1 = sideDone(1), all = (d0 && d1) ? 1 : Math.min(.99, (p0 + p1) / 2);
+  e.querySelector('i').style.width = (all * 100).toFixed(1) + '%';
+  const sd = (n, p, d, cur) => `<b class="${cur ? 'cur' : ''}${d ? ' ok' : ''}">${n} ${d ? '✓' : Math.floor(Math.min(.99, p) * 100) + ' %'}</b>`;
+  e.querySelector('span').innerHTML = `Propre à ${Math.floor(all * 100)} %` + sd('Recto', p0, d0, inst.cur === 0) + sd('Verso', p1, d1, inst.cur === 1);
+}
 const sideDone = si => [...LAYERS, 'foam'].every(k => (sideLeft[si][k] || 0) <= .03);
 let lastChips = '';
 function measure() {
@@ -685,6 +695,7 @@ function measure() {
     if (lastChips && sideDone(inst.cur) && !sideDone(1 - inst.cur) && !lastChips.endsWith('done' + inst.cur)) { tip(inst.cur ? 'Verso terminé ! Retourne l\'objet.' : 'Recto terminé ! Retourne l\'objet pour nettoyer le verso.'); snd.notes([784, 988], 'sine', .15); }
     lastChips = sig + (sideDone(inst.cur) ? 'done' + inst.cur : ''); renderToolbar();
   }
+  updCleanBar();
   if (!finishing && sideDone(0) && sideDone(1)) finish();
 }
 function layerDoneFx(sd, k, i) {
@@ -834,7 +845,7 @@ cv.addEventListener('pointermove', e => {
   const q = toLocal(e.clientX, e.clientY), hit = scrub(...down, ...q), sp = Math.hypot(q[0] - down[0], q[1] - down[1]);
   if (sp > .5) lastMove = performance.now();
   const t = TOOLS.find(x => x.id === tool);
-  snd.tool(tool, hit ? Math.min(.25, (.05 + sp / 200) * t.snd[1]) : (['spray', 'blower', 'airbrush', 'karcher'].includes(tool) ? .05 : .015), t.snd[0] + sp * (snd.VOICE[tool]?.motor ? 2 : 8), hit);
+  snd.tool(tool, hit ? Math.min(.25, (.05 + sp / 200) * t.snd[1]) : (['spray', 'orbital'].includes(tool) ? .05 : .015), t.snd[0] + sp * (snd.VOICE[tool]?.motor ? 2 : 8), hit);
   if (hit && Math.random() < .12) buzz(8);
   down = q;
   const now = performance.now(); if (now - lastMeasure > 220) { lastMeasure = now; measure(); }

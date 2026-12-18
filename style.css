@@ -242,3 +242,13 @@ h2{font-family:Fraunces,serif;letter-spacing:-.01em}
 .menuBox h1{background:none;-webkit-background-clip:initial;background-clip:initial;color:#f6ecd6;animation:none;filter:none;text-shadow:0 2px 16px #000c,0 1px 2px #000}
 .menuBox .tag{color:#efe0bf;text-shadow:0 1px 6px #000}
 .menuBox .tag span{background:#efe0bf99}
+/* v15 : avancement du nettoyage */
+#cleanBar{position:relative;height:22px;margin:4px 0 6px;border-radius:11px;background:#e6dccb;overflow:hidden}
+#cleanBar i{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,#3f9a6e,#5cc08a);border-radius:11px;transition:width .3s}
+#cleanBar span{position:relative;display:flex;align-items:center;gap:8px;height:100%;padding:0 10px;font:800 12px Nunito,sans-serif;color:#22342c}
+#cleanBar b{margin-left:auto;font-weight:700;opacity:.55}
+#cleanBar b+b{margin-left:0}
+#cleanBar b.cur{opacity:1}
+#cleanBar b.ok{color:#1f6b46}
+#layerChips .chip .mini{display:block;height:4px;margin-top:3px;border-radius:2px;background:#0001;overflow:hidden}
+#layerChips .chip .mini i{display:block;height:100%;background:#3f9a6e}
