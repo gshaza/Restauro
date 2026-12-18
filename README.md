@@ -51,3 +51,8 @@ Sons enregistrés par outil et musique douce, 20 objets puis plus, des lieux du 
 - Nettoyage plus satisfaisant : éclats, étiquette « Rouille ✓ » à chaque saleté terminée, notes montantes par palier de propreté.
 - Ponceuses et outils électriques : moteur doux, grain modulé, plus grave.
 - 4 objets : arrosoir, lampe de bureau, locomotive, corne de brume.
+
+## Nouveautés v10
+- Accueil : l'établi la nuit sous une lampe d'atelier, une lanterne à moitié restaurée, titre sobre.
+- Plus de phrases d'explication sous les onglets.
+- Nettoyage plus exigeant, selon la rareté de l'objet (constante TOUGH dans game.js).

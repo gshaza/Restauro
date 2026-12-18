@@ -14,9 +14,8 @@
   <section id="menu" class="screen on">
     <canvas id="menuArt" aria-hidden="true"></canvas>
     <div class="menuBox">
-      <div class="head"><h1>Restauro</h1>
-      <p class="tag">L'atelier de Port-Marin</p></div>
-      <p class="tap">Touche l'écran pour entrer</p>
+      <div class="head"><h1>Restauro</h1><p class="tag"><span></span>L'atelier de Port-Marin<span></span></p></div>
+      <p class="tap">Touchez pour entrer</p>
     </div>
   </section>
 
@@ -36,7 +35,6 @@
           <div id="layerChips"></div></div>
           <div id="stage"><div id="empty" class="empty">
           <h2>L'établi est vide</h2>
-          <p>Va à la brocante chercher un objet à restaurer.</p>
           <button class="big" data-go="brocante">Aller à la brocante</button>
         </div><canvas id="bgc" aria-hidden="true"></canvas><canvas id="cv" aria-label="Objet à restaurer : frotte avec le doigt, pince pour zoomer"></canvas><button id="flipBtn" aria-label="Retourner l'objet"></button><div id="tipBox"></div></div>
           <div id="toolbar"></div>
@@ -45,7 +43,6 @@
       <!-- Brocante -->
       <div id="v-brocante" class="view">
         <h2>Brocante</h2>
-        <p class="sub">Les marchands changent leurs objets après chaque achat. Plus d'étoiles = plus de valeur.</p>
         <div id="daily"></div>
         <div id="offers" class="cards"></div>
         <button id="reroll" class="ghost">Voir d'autres objets (10 pièces)</button>
@@ -53,10 +50,8 @@
       <!-- Réserve et commandes -->
       <div id="v-reserve" class="view">
         <h2>Commandes</h2>
-        <p class="sub">Les clients paient mieux que le marché.</p>
         <div id="orders" class="list"></div>
         <h2>Réserve</h2>
-        <p class="sub">Tes objets restaurés. Vends-les, livre une commande ou expose-les.</p>
         <div id="inv" class="list"></div>
       </div>
       <!-- Musée -->
@@ -69,7 +64,6 @@
       <!-- Outils -->
       <div id="v-outils" class="view">
         <h2>Outils</h2>
-        <p class="sub">Chaque niveau rend l'outil plus large et plus efficace.</p>
         <div id="toolShop" class="list"></div>
       </div>
     </div>

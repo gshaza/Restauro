@@ -226,3 +226,12 @@ button.danger.big{background:#c8442a;color:#fff;box-shadow:0 4px 0 #8f2c18}
 @keyframes navHop{40%{transform:translateY(-4px) scale(1.1)}}
 button.big{background:linear-gradient(#e87a3c,#d9672a);text-shadow:0 1px 0 #0002}
 h2{font-family:Fraunces,serif;letter-spacing:-.01em}
+
+/* v10 : accueil sobre */
+#menu{background:#100c09}
+.menuBox{justify-content:space-between;padding:calc(13vh + env(safe-area-inset-top)) 20px calc(5vh + env(safe-area-inset-bottom))}
+.menuBox h1{font:600 clamp(50px,15vw,84px)/1 Fraunces,serif;letter-spacing:.02em;color:#f3e6cc;text-shadow:0 2px 24px #000a}
+.menuBox .tag{display:flex;align-items:center;gap:10px;margin-top:10px;background:none;color:#c9b48c;font:700 11px Nunito,sans-serif;letter-spacing:.32em;text-transform:uppercase;padding:0;box-shadow:none}
+.menuBox .tag span{display:block;width:28px;height:1px;background:#c9b48c88}
+.menuBox .tap{background:none;box-shadow:none;color:#e9dcc0;font:600 14px Nunito,sans-serif;letter-spacing:.14em;padding:0;animation:breathe 2.6s ease-in-out infinite;text-shadow:0 1px 8px #000}
+@keyframes breathe{50%{opacity:.35}}

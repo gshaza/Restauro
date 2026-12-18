@@ -30,6 +30,7 @@ const SETS = [
 ];
 const CLIENTS = ['Mme Rose', 'M. Kervella', 'Le Musée de la Marine', 'Odette, antiquaire', 'Un collectionneur pressé', 'Le café du port', 'Mlle Le Bihan', 'M. Morel'];
 const STAR_MULT = [1, 1, 1.5, 2.2];
+const TOUGH = [.24, .2, .17, .14]; // les objets rares sont plus encrassés : il faut frotter plus longtemps
 const TIER_LVL = [1, 3, 5, 8];
 const xpNeed = l => Math.round(40 * Math.pow(l, 1.5));
 
@@ -423,7 +424,7 @@ function renderShop() {
     c.getContext('2d').drawImage(composite(inst, 240), 0, 0);
   });
   const locked = OBJ.filter(o => TIER_LVL[o.tier] > st.lvl);
-  if (locked.length) $('offers').insertAdjacentHTML('beforeend', `<div class="card" style="opacity:.6;justify-content:center;text-align:center"><b>${locked.length} objets rares</b><small>Monte de niveau pour les trouver : prochain palier au niveau ${Math.min(...locked.map(o => TIER_LVL[o.tier]))}</small></div>`);
+  if (locked.length) $('offers').insertAdjacentHTML('beforeend', `<div class="card" style="opacity:.6;justify-content:center;text-align:center"><b>${locked.length} objets rares</b><small>Niveau ${Math.min(...locked.map(o => TIER_LVL[o.tier]))}</small></div>`);
   $('reroll').disabled = st.coins < 10;
 }
 $('offers').addEventListener('click', e => {
@@ -497,7 +498,7 @@ function renderMuseum() {
 }
 $('sets').addEventListener('click', e => { const t = e.target.closest('[data-tab]'); if (!t) return; musTab = +t.dataset.tab; snd.notes([700], 'triangle', .06); renderMuseum(); t.scrollIntoView?.({ inline: 'center', block: 'nearest', behavior: 'smooth' }); });
 $('carnet').addEventListener('click', e => {
-  modal(`<h2>Carnet des trouvailles</h2><p class="muted">Chaque objet cache un souvenir sous la saleté. Nettoie partout pour le découvrir : il multiplie aussi la valeur de l'objet.</p><div class="pages">${OBJ.map(o => st.seen['find-' + o.id] ? `<div class="page"><b>${esc(o.name)}</b><span>${esc(o.find)}</span></div>` : `<div class="page lockP"><b>${st.seen['obj-' + o.id] ? esc(o.name) : '???'}</b><span>${st.seen['obj-' + o.id] ? 'Trouvaille manquée : restaure-le à nouveau.' : 'Objet jamais restauré.'}</span></div>`).join('')}</div><div class="btns"><button class="big" data-close>Fermer</button></div>`);
+  modal(`<h2>Carnet des trouvailles</h2><div class="pages">${OBJ.map(o => st.seen['find-' + o.id] ? `<div class="page"><b>${esc(o.name)}</b><span>${esc(o.find)}</span></div>` : `<div class="page lockP"><b>${st.seen['obj-' + o.id] ? esc(o.name) : '???'}</b><span>${st.seen['obj-' + o.id] ? 'Trouvaille manquée : restaure-le à nouveau.' : 'Objet jamais restauré.'}</span></div>`).join('')}</div><div class="btns"><button class="big" data-close>Fermer</button></div>`);
 });
 $('halls').addEventListener('click', e => {
   const ex = e.target.closest('[data-expose]');
@@ -787,7 +788,7 @@ function finish() {
   const newFind = it.mark && !st.seen['find-' + o.id]; if (it.mark) st.seen['find-' + o.id] = 1;
   st.inv.push(it); st.job = null; save();
   setTimeout(() => {
-    modal(`<h2>Restauré !</h2><p>${esc(o.name)} <span class="stars">${stars(it.stars)}</span></p><canvas id="ba" width="600" height="600" aria-label="Avant et après : glisse pour comparer"></canvas><p class="muted">Glisse sur l'image pour comparer avant et après</p>${it.mark ? `<p><b>Trouvaille :</b> ${esc(o.find)}${newFind ? ' <span class="newF">Nouvelle page du carnet !</span>' : ''}</p>` : ''}${firstTime ? `<p class="story"><i>${esc(o.era)}.</i> ${esc(o.story)}</p>` : ''}<div class="gain"><span>+${xp} XP</span><span>Valeur ${fmt(sellPrice(it))}</span></div><div class="btns"><button class="big" id="bSell">Vendre ${fmt(sellPrice(it))}</button><button id="bShow">${st.museum[o.id] ? 'Remplacer au musée' : 'Exposer au musée'}</button><button id="bKeep">Garder en réserve</button></div>`);
+    modal(`<h2>Restauré !</h2><p>${esc(o.name)} <span class="stars">${stars(it.stars)}</span></p><canvas id="ba" width="600" height="600" aria-label="Avant et après : glisse pour comparer"></canvas>${it.mark ? `<p><b>Trouvaille :</b> ${esc(o.find)}${newFind ? ' <span class="newF">Nouvelle page du carnet !</span>' : ''}</p>` : ''}${firstTime ? `<p class="story"><i>${esc(o.era)}.</i> ${esc(o.story)}</p>` : ''}<div class="gain"><span>+${xp} XP</span><span>Valeur ${fmt(sellPrice(it))}</span></div><div class="btns"><button class="big" id="bSell">Vendre ${fmt(sellPrice(it))}</button><button id="bShow">${st.museum[o.id] ? 'Remplacer au musée' : 'Exposer au musée'}</button><button id="bKeep">Garder en réserve</button></div>`);
     baSlider(o);
     const close = () => { closeModal(); addXp(xp); save(); render(); };
     $('bSell').onclick = () => { const i = st.inv.indexOf(it); st.inv.splice(i, 1); const p = sellPrice(it); st.coins += p; snd.coin(); toast('Vendu !  +' + fmt(p)); save(); close(); };
@@ -893,7 +894,7 @@ function foamStamp(sd, x0, y0, x1, y1, R) {
   return hit;
 }
 function scrub(x0, y0, x1, y1) {
-  const t = TOOLS.find(q => q.id === tool), lv = st.tools[tool] || 1, R = t.r * (1 + .2 * (lv - 1)), mult = (1 + .3 * (lv - 1)) * bonus('tool'), sd = side(), sl = sideLeft[inst.cur];
+  const t = TOOLS.find(q => q.id === tool), lv = st.tools[tool] || 1, R = t.r * (1 + .2 * (lv - 1)), mult = (1 + .3 * (lv - 1)) * bonus('tool') * TOUGH[byId(st.job.id).tier], sd = side(), sl = sideLeft[inst.cur];
   let hit = 0, topHit = null;
   if (tool === 'foam') { hit = foamStamp(sd, x0, y0, x1, y1, R); topHit = 'foam'; }
   else {
@@ -1004,109 +1005,86 @@ function modal(html) { $('modal').querySelector('.box').innerHTML = html; $('mod
 function closeModal() { $('modal').classList.remove('on'); if (finishing && !st.job) { inst = null; finishing = false; } }
 $('modal').addEventListener('click', e => { if (e.target.closest('[data-close]')) { closeModal(); render(); } });
 
-// ---------- écran d'accueil : la façade de l'atelier ----------
+// ---------- écran d'accueil : l'établi, la nuit, sous la lampe ----------
 const title = { base: null, w: 0, h: 0, d: 1, t: 0, running: false };
+function woodTex(w, h, d) {
+  // planche de bois : fibres ondulées, nœuds, variations de teinte
+  const c = document.createElement('canvas'); c.width = w * d; c.height = h * d; const x = c.getContext('2d'); x.scale(d, d);
+  let g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#6a4426'); g.addColorStop(1, '#3a2414'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+  const r = rng(77);
+  for (let i = 0; i < 26; i++) { x.fillStyle = `rgba(${r() < .5 ? '255,210,150' : '30,15,5'},${.03 + r() * .05})`; x.fillRect(0, r() * h, w, 2 + r() * h * .08); }
+  for (let i = 0; i < 160; i++) {
+    const y0 = r() * h, amp = 2 + r() * 6, f = .004 + r() * .01, ph = r() * 6; x.strokeStyle = `rgba(${r() < .6 ? '25,12,4' : '255,214,160'},${.05 + r() * .12})`; x.lineWidth = .6 + r() * 1.4;
+    x.beginPath(); for (let xx = 0; xx <= w; xx += 8) { const yy = y0 + Math.sin(xx * f + ph) * amp + (y0 / h) * xx * .02; xx ? x.lineTo(xx, yy) : x.moveTo(xx, yy); } x.stroke();
+  }
+  for (let i = 0; i < 3; i++) { const kx = r() * w, ky = r() * h; for (let k = 0; k < 6; k++) { x.strokeStyle = `rgba(30,15,5,${.25 - k * .03})`; x.lineWidth = 1.2; x.beginPath(); x.ellipse(kx, ky, 6 + k * 5, 2 + k * 2, 0, 0, 7); x.stroke(); } }
+  for (const yy of [h * .33, h * .68]) { x.fillStyle = 'rgba(15,8,3,.55)'; x.fillRect(0, yy, w, 2); x.fillStyle = 'rgba(255,220,170,.06)'; x.fillRect(0, yy + 2, w, 1); }
+  return c;
+}
 function menuArt() {
   const c = $('menuArt'), r = c.getBoundingClientRect(); if (!r.width) return;
   const d = Math.min(devicePixelRatio || 1, 2); c.width = r.width * d; c.height = r.height * d;
   title.w = r.width; title.h = r.height; title.d = d;
   const W = r.width, H = r.height, b = document.createElement('canvas'); b.width = W * d; b.height = H * d;
   const x = b.getContext('2d'); x.scale(d, d);
-  const street = H * .87, signY = H * .25, awnY = H * .37;
-  // mur de la façade : planches vertes, lumière douce du haut
-  let g = x.createLinearGradient(0, 0, 0, street); g.addColorStop(0, '#3a8070'); g.addColorStop(1, '#265a50'); x.fillStyle = g; x.fillRect(0, 0, W, street);
-  for (let xx = 0; xx < W; xx += 22) { x.fillStyle = 'rgba(0,0,0,.10)'; x.fillRect(xx, 0, 2, street); x.fillStyle = 'rgba(255,255,255,.05)'; x.fillRect(xx + 2, 0, 2, street); }
-  // corniche
-  x.fillStyle = '#e8dcc2'; x.fillRect(0, H * .02, W, 10); x.fillStyle = '#cdbf9f'; x.fillRect(0, H * .02 + 10, W, 4);
-  for (let xx = 6; xx < W; xx += 18) { x.fillStyle = '#e8dcc2'; x.fillRect(xx, H * .02 + 14, 8, 7); }
-  // pilastres
-  const pw = Math.max(14, W * .045);
-  for (const px of [0, W - pw]) { x.fillStyle = '#1f4a41'; x.fillRect(px, signY - 8, pw, street - signY + 8); x.fillStyle = 'rgba(255,255,255,.08)'; x.fillRect(px + 3, signY - 8, 3, street - signY + 8); x.fillStyle = '#e0a92e'; x.fillRect(px, signY - 10, pw, 4); }
-  // enseigne peinte
-  const sx = pw + 10, sw = W - 2 * sx, sh = Math.min(56, H * .07);
-  x.fillStyle = '#163a33'; x.beginPath(); x.roundRect(sx, signY, sw, sh, 6); x.fill();
-  x.strokeStyle = '#e0a92e'; x.lineWidth = 2; x.beginPath(); x.roundRect(sx + 5, signY + 5, sw - 10, sh - 10, 4); x.stroke();
-  x.fillStyle = '#f3d98a'; x.font = `700 ${Math.round(Math.min(24, W * .058, sh * .45))}px Fraunces, serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
-  x.fillText('Atelier de restauration', W / 2, signY + sh / 2 + 1);
-  x.fillStyle = '#e0a92e'; for (const px of [sx + 14, sx + sw - 14]) { x.beginPath(); x.arc(px, signY + sh / 2, 3, 0, 7); x.fill(); }
-  // vitrine
-  const vx = pw + 10, vy = awnY + 14, vw = (W - 2 * pw) * .66, vh = street - 22 - vy;
-  g = x.createLinearGradient(0, vy, 0, vy + vh); g.addColorStop(0, '#fff0c8'); g.addColorStop(1, '#f0bd6a'); x.fillStyle = g; x.fillRect(vx, vy, vw, vh);
-  // lampe intérieure
-  g = x.createRadialGradient(vx + vw / 2, vy + 10, 0, vx + vw / 2, vy + 10, vw * .8); g.addColorStop(0, 'rgba(255,255,240,.7)'); g.addColorStop(1, 'rgba(255,255,240,0)'); x.fillStyle = g; x.fillRect(vx, vy, vw, vh);
-  // fond de boutique : étagères murales
-  x.fillStyle = 'rgba(138,90,53,.18)'; for (let yy = vy + 20; yy < vy + vh; yy += 26) x.fillRect(vx, yy, vw, 1);
-  const shelves = [vy + vh * .34, vy + vh * .66, vy + vh * .97];
-  const sz = Math.min(vh * .33, vw * .36);
-  const put = (id, cx, by, s) => { const o = byId(id); if (!o) return; x.save(); x.shadowColor = 'rgba(80,40,10,.35)'; x.shadowBlur = 6; x.shadowOffsetY = 3; x.drawImage(polished(o), cx - s / 2, by - s * .92, s, s); x.restore(); };
-  const rows = [['clock', 'gramophone', 'robot'], ['camera', 'phone', 'radio'], ['lantern', 'typewriter', 'teapot']];
-  rows.forEach((row, i) => row.forEach((id, j) => put(id, vx + vw * (.18 + j * .32), shelves[i], sz * (j === 1 ? 1.05 : .92))));
-  x.fillStyle = '#8a5a35'; for (const yy of shelves) { x.fillRect(vx, yy - 2, vw, 6); x.fillStyle = '#6e4628'; x.fillRect(vx, yy + 4, vw, 2); x.fillStyle = '#8a5a35'; }
-  // lettrage doré sur la vitre
-  // reflet sur la vitre
-  x.fillStyle = 'rgba(255,255,255,.16)'; x.beginPath(); x.moveTo(vx, vy); x.lineTo(vx + vw * .34, vy); x.lineTo(vx + vw * .08, vy + vh); x.lineTo(vx, vy + vh); x.fill();
-  x.fillStyle = 'rgba(255,255,255,.10)'; x.beginPath(); x.moveTo(vx + vw * .44, vy); x.lineTo(vx + vw * .52, vy); x.lineTo(vx + vw * .26, vy + vh); x.lineTo(vx + vw * .18, vy + vh); x.fill();
-  x.strokeStyle = '#163a33'; x.lineWidth = 8; x.strokeRect(vx, vy, vw, vh);
-  // soubassement
-  x.fillStyle = '#1f4a41'; x.fillRect(vx - 4, street - 22, vw + 8, 22); x.strokeStyle = '#e0a92e'; x.lineWidth = 1.5; x.strokeRect(vx + 4, street - 18, vw - 8, 14);
-  x.fillStyle = '#f3d98a'; x.font = `italic 700 ${Math.round(Math.min(11, vw * .05))}px Fraunces, serif`; x.fillText('depuis 1952 · Port-Marin', vx + vw / 2, street - 10);
-  // porte vitrée
-  const dx = vx + vw + 12, dw = W - pw - 10 - dx, dy = vy, dh = street - dy;
-  x.fillStyle = '#163a33'; x.fillRect(dx, dy, dw, dh);
-  g = x.createLinearGradient(0, dy, 0, dy + dh * .55); g.addColorStop(0, '#fff0c8'); g.addColorStop(1, '#f0b45c'); x.fillStyle = g; x.fillRect(dx + 7, dy + 7, dw - 14, dh * .5);
-  x.fillStyle = 'rgba(255,255,255,.18)'; x.fillRect(dx + 9, dy + 9, (dw - 18) * .35, dh * .5 - 4);
-  x.strokeStyle = '#0f2a25'; x.lineWidth = 2; x.strokeRect(dx + 7, dy + dh * .6, dw - 14, dh * .3);
-  x.fillStyle = '#e0a92e'; x.beginPath(); x.arc(dx + dw - 12, dy + dh * .56, 4, 0, 7); x.fill();
-  // pancarte OUVERT
-  const pY = dy + dh * .28; x.strokeStyle = '#2b3a34'; x.lineWidth = 1; x.beginPath(); x.moveTo(dx + dw / 2, dy + 12); x.lineTo(dx + 14, pY); x.moveTo(dx + dw / 2, dy + 12); x.lineTo(dx + dw - 14, pY); x.stroke();
-  x.fillStyle = '#fffdf8'; x.beginPath(); x.roundRect(dx + 10, pY, dw - 20, 20, 4); x.fill(); x.fillStyle = '#2f8f6b'; x.font = `800 ${Math.round(Math.min(12, dw * .17))}px Nunito`; x.fillText('OUVERT', dx + dw / 2, pY + 11);
-  // halo chaud de la vitrine sur le trottoir
-  g = x.createLinearGradient(0, street, 0, H); g.addColorStop(0, '#d6c6a6'); g.addColorStop(1, '#b3a387'); x.fillStyle = g; x.fillRect(0, street, W, H - street);
-  x.fillStyle = '#a3927a'; x.fillRect(0, street, W, 5);
-  x.strokeStyle = 'rgba(120,100,70,.35)'; x.lineWidth = 1.2;
-  for (let yy = street + 10, row = 0; yy < H; yy += 13, row++) for (let xx = (row % 2) * 13 - 13; xx < W; xx += 26) { x.beginPath(); x.roundRect(xx + 1, yy, 24, 11, 4); x.stroke(); }
-  g = x.createRadialGradient(vx + vw / 2, street, 0, vx + vw / 2, street, vw * .7); g.addColorStop(0, 'rgba(255,214,140,.45)'); g.addColorStop(1, 'rgba(255,214,140,0)'); x.fillStyle = g; x.fillRect(0, street, W, H - street);
-  // plante en pot près de la porte
-  const px = dx + dw / 2, py = street + 4;
-  x.fillStyle = '#3f8a4f'; for (let i = 0; i < 7; i++) { x.beginPath(); x.ellipse(px + (i - 3) * 5, py - 22 - Math.abs(i - 3) * -2, 5, 13, (i - 3) * .35, 0, 7); x.fill(); }
-  x.fillStyle = '#c46b3c'; x.beginPath(); x.moveTo(px - 13, py - 14); x.lineTo(px + 13, py - 14); x.lineTo(px + 10, py + 8); x.lineTo(px - 10, py + 8); x.fill();
-  title.base = b; title.awning = { x: vx - 6, w: vw + 12, y: awnY + 8 }; title.vitre = { vx, vy, vw, vh };
-  title.lamps = [pw + 18, W - pw - 18].map(lx => ({ x: lx, y: signY - 26 }));
-  title.glints = rows.flatMap((row, i) => row.map((id, j) => ({ x: vx + vw * (.18 + j * .32), y: shelves[i] - sz * .5 })));
-  title.hang = { x: W - pw - 4, y: awnY - 20 };
+  const benchY = H * .64, lx = W / 2, ly = H * .06;
+  // mur sombre, plâtre patiné
+  let g = x.createLinearGradient(0, 0, 0, benchY); g.addColorStop(0, '#15110d'); g.addColorStop(1, '#2a2119'); x.fillStyle = g; x.fillRect(0, 0, W, benchY);
+  x.globalAlpha = .05; x.drawImage(GRAIN(), 0, 0, W, benchY); x.globalAlpha = 1;
+  // étagère dans la pénombre, objets en silhouette
+  const shY = benchY - H * .2; x.fillStyle = '#241a12'; x.fillRect(0, shY, W, 8); x.fillStyle = 'rgba(255,210,150,.05)'; x.fillRect(0, shY, W, 1);
+  const shelfObjs = ['clock', 'lantern', 'camera', 'radio', 'bell'], sw = W / (shelfObjs.length + .2);
+  const shC = document.createElement('canvas'); shC.width = W * d; shC.height = H * d; const sx2 = shC.getContext('2d'); sx2.scale(d, d);
+  shelfObjs.forEach((id, i) => { const o = byId(id); if (!o) return; const s = Math.min(sw * .8, H * .1); sx2.drawImage(polished(o), sw * (i + .6) - s / 2, shY - s * .95, s, s); });
+  sx2.globalCompositeOperation = 'source-atop'; sx2.fillStyle = 'rgba(14,10,7,.8)'; sx2.fillRect(0, 0, W, H); x.drawImage(shC, 0, 0, W, H);
+  // établi en perspective
+  const wt = woodTex(W, H - benchY, d); x.drawImage(wt, 0, benchY, W, H - benchY);
+  g = x.createLinearGradient(0, benchY, 0, benchY + 14); g.addColorStop(0, 'rgba(255,220,170,.28)'); g.addColorStop(1, 'rgba(255,220,170,0)'); x.fillStyle = g; x.fillRect(0, benchY, W, 14);
+  // l'objet du jour : à moitié restauré
+  const o = byId('lantern') || OBJ[0], sz = Math.min(W * .8, H * .44), ox = lx - sz / 2, oy = benchY - sz * .86;
+  x.fillStyle = 'rgba(0,0,0,.55)'; x.beginPath(); x.ellipse(lx, benchY + sz * .05, sz * .42, sz * .06, 0, 0, 7); x.filter = 'blur(8px)'; x.fill(); x.filter = 'none';
+  const inst0 = makeInstance(o, 4242, true), sd = inst0.sides[0], half = mk(), hx = half.getContext('2d');
+  hx.drawImage(sd.clean, 0, 0); for (const k of LAYERS) hx.drawImage(sd.L[k], 0, 0);
+  const mskC = mk(), mx2 = mskC.getContext('2d'); g = mx2.createLinearGradient(220, 0, 290, 0); g.addColorStop(0, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)'); mx2.fillStyle = g; mx2.fillRect(0, 0, S, S);
+  hx.globalCompositeOperation = 'destination-in'; hx.drawImage(mskC, 0, 0); hx.globalCompositeOperation = 'source-over';
+  x.drawImage(sd.clean, ox, oy, sz, sz); x.drawImage(half, ox, oy, sz, sz);
+  // outils posés sur l'établi
+  x.save(); x.translate(W * .14, benchY + (H - benchY) * .32); x.rotate(.18); x.scale(sz / 420, sz / 420); drawTool(x, 'brush'); x.restore();
+  x.save(); x.translate(W * .8, benchY + (H - benchY) * .22); x.rotate(-.3); x.scale(sz / 380, sz / 380); drawTool(x, 'cloth'); x.restore();
+  // lumière de la lampe : cône chaud et vignettage
+  x.save(); x.globalCompositeOperation = 'lighter';
+  g = x.createRadialGradient(lx, benchY, 10, lx, benchY, W * .75); g.addColorStop(0, 'rgba(255,190,110,.22)'); g.addColorStop(1, 'rgba(255,190,110,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  g = x.createLinearGradient(0, ly, 0, benchY); g.addColorStop(0, 'rgba(255,214,150,.16)'); g.addColorStop(1, 'rgba(255,214,150,.03)'); x.fillStyle = g;
+  x.beginPath(); x.moveTo(lx - 30, ly + 40); x.lineTo(lx + 30, ly + 40); x.lineTo(lx + W * .62, H); x.lineTo(lx - W * .62, H); x.closePath(); x.fill();
+  x.restore();
+  g = x.createRadialGradient(lx, H * .55, Math.min(W, H) * .3, lx, H * .55, Math.max(W, H) * .78); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.78)'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  // lampe d'atelier émaillée
+  x.strokeStyle = '#0c0a08'; x.lineWidth = 2; x.beginPath(); x.moveTo(lx, 0); x.lineTo(lx, ly); x.stroke();
+  g = x.createLinearGradient(lx - 34, 0, lx + 34, 0); g.addColorStop(0, '#16302a'); g.addColorStop(.4, '#2f6f62'); g.addColorStop(1, '#0e221d'); x.fillStyle = g;
+  x.beginPath(); x.moveTo(lx - 8, ly); x.lineTo(lx + 8, ly); x.quadraticCurveTo(lx + 14, ly + 18, lx + 36, ly + 40); x.lineTo(lx - 36, ly + 40); x.quadraticCurveTo(lx - 14, ly + 18, lx - 8, ly); x.fill();
+  x.fillStyle = '#f3e6cc'; x.beginPath(); x.ellipse(lx, ly + 40, 36, 6, 0, 0, Math.PI); x.fill();
+  x.globalAlpha = .05; x.drawImage(GRAIN(), 0, 0, W, H); x.globalAlpha = 1;
+  title.base = b; title.lamp = { x: lx, y: ly + 44 }; title.bench = benchY; title.obj = { x: lx, y: oy + sz * .45, s: sz };
   if (!title.running) { title.running = true; requestAnimationFrame(menuLoop); }
 }
 function menuLoop(now) {
   if (!$('menu').classList.contains('on')) { title.running = false; return; }
-  const c = $('menuArt'), x = c.getContext('2d'), { w: W, d } = title, t = now / 1000;
+  const c = $('menuArt'), x = c.getContext('2d'), { w: W, h: H, d } = title, t = now / 1000;
   x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(title.base, 0, 0); x.setTransform(d, 0, 0, d, 0, 0);
-  // appliques murales
-  for (const [i, l] of title.lamps.entries()) {
-    const f = .85 + .15 * Math.sin(t * 3 + i * 2) * Math.sin(t * 7.3 + i);
-    const lg = x.createRadialGradient(l.x, l.y + 8, 0, l.x, l.y + 8, 46); lg.addColorStop(0, `rgba(255,220,140,${.55 * f})`); lg.addColorStop(1, 'rgba(255,220,140,0)'); x.fillStyle = lg; x.beginPath(); x.arc(l.x, l.y + 8, 46, 0, 7); x.fill();
-    x.fillStyle = '#2b3a34'; x.fillRect(l.x - 2, l.y - 6, 4, 8); x.beginPath(); x.moveTo(l.x - 9, l.y + 2); x.lineTo(l.x + 9, l.y + 2); x.lineTo(l.x + 6, l.y - 4); x.lineTo(l.x - 6, l.y - 4); x.fill();
-    x.fillStyle = `rgba(255,236,170,${f})`; x.beginPath(); x.arc(l.x, l.y + 8, 5, 0, 7); x.fill();
+  // ampoule qui grésille légèrement
+  const f = .9 + .1 * Math.sin(t * 9) * Math.sin(t * 2.3), L = title.lamp;
+  const g = x.createRadialGradient(L.x, L.y, 0, L.x, L.y, 70); g.addColorStop(0, `rgba(255,236,190,${.9 * f})`); g.addColorStop(.15, `rgba(255,210,140,${.35 * f})`); g.addColorStop(1, 'rgba(255,210,140,0)');
+  x.fillStyle = g; x.beginPath(); x.arc(L.x, L.y, 70, 0, 7); x.fill();
+  // poussière qui flotte dans le faisceau
+  for (let i = 0; i < 40; i++) {
+    const k = (i * 97.3) % 1, sp = .2 + (i % 7) * .05, yy = L.y + ((i * 53 + t * 9 * sp * 10) % (title.bench - L.y)), spread = (yy - L.y) / (H - L.y) * W * .6;
+    const xx = L.x + Math.sin(i * 12.9 + t * .3 * sp) * spread * (.2 + k * .8);
+    x.globalAlpha = (.15 + .35 * Math.abs(Math.sin(t * .8 + i))) * (1 - Math.abs(xx - L.x) / (spread + 1) * .7); x.fillStyle = '#ffe9c4'; x.beginPath(); x.arc(xx, yy, .7 + (i % 3) * .4, 0, 7); x.fill();
   }
-  // store rayé qui ondule
-  const a = title.awning, n = Math.max(8, Math.round(a.w / 26)), sw = a.w / n;
-  x.fillStyle = 'rgba(0,0,0,.18)'; x.fillRect(a.x, a.y + 4, a.w, 10);
-  for (let i = 0; i < n; i++) { x.fillStyle = i % 2 ? '#fff6e6' : '#d9672a'; x.beginPath(); x.moveTo(a.x + i * sw, a.y - 26); x.lineTo(a.x + (i + 1) * sw, a.y - 26); x.lineTo(a.x + (i + 1) * sw + 1, a.y); const wob = Math.sin(t * 1.8 + i * .6) * 1.6; x.quadraticCurveTo(a.x + (i + .5) * sw, a.y + 11 + wob, a.x + i * sw + 1, a.y); x.fill(); }
-  x.fillStyle = '#163a33'; x.fillRect(a.x - 2, a.y - 30, a.w + 4, 5);
-  // poussières dorées dans la vitrine
-  const v = title.vitre; x.fillStyle = '#fff';
-  for (let i = 0; i < 18; i++) { const px = v.vx + ((i * 53 + t * 5 * (1 + i % 3)) % v.vw), py = v.vy + ((i * 37 + Math.sin(t + i) * 10 + t * 4) % v.vh); x.globalAlpha = .25 + .25 * Math.sin(t * 2 + i); x.beginPath(); x.arc(px, py, 1.3, 0, 7); x.fill(); }
-  // éclat qui passe sur un objet en vitrine
-  const gi = Math.floor(t / 1.6) % title.glints.length, gp = (t % 1.6) / 1.6, gl = title.glints[(gi * 5) % title.glints.length];
-  if (gp < .5) { const s = Math.sin(gp / .5 * Math.PI) * 9; x.globalAlpha = .9; x.fillStyle = '#fff'; x.beginPath(); x.moveTo(gl.x, gl.y - s); x.lineTo(gl.x + s * .25, gl.y); x.lineTo(gl.x, gl.y + s); x.lineTo(gl.x - s * .25, gl.y); x.fill(); x.beginPath(); x.moveTo(gl.x - s, gl.y); x.lineTo(gl.x, gl.y + s * .25); x.lineTo(gl.x + s, gl.y); x.lineTo(gl.x, gl.y - s * .25); x.fill(); }
   x.globalAlpha = 1;
-  // enseigne suspendue (une clé) qui se balance
-  const sg = title.hang, ang = Math.sin(t * 1.3) * .07;
-  x.strokeStyle = '#163a33'; x.lineWidth = 3; x.beginPath(); x.moveTo(sg.x, sg.y); x.lineTo(sg.x - 44, sg.y); x.stroke();
-  x.save(); x.translate(sg.x - 24, sg.y); x.rotate(ang);
-  x.strokeStyle = '#163a33'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(-12, 0); x.lineTo(-12, 9); x.moveTo(12, 0); x.lineTo(12, 9); x.stroke();
-  x.fillStyle = '#e0a92e'; x.beginPath(); x.arc(0, 26, 17, 0, 7); x.fill(); x.strokeStyle = '#a77a18'; x.lineWidth = 2; x.stroke();
-  x.fillStyle = '#163a33'; x.beginPath(); x.arc(-4, 22, 5, 0, 7); x.fill(); x.fillRect(-1, 22, 12, 3); x.fillRect(7, 25, 3, 5);
-  x.restore();
+  // reflet qui glisse sur la partie restaurée
+  const o = title.obj, p = (t % 5) / 5;
+  if (p < .3) { const q = p / .3, gx = o.x + o.s * (.02 + q * .36), gy = o.y - o.s * (.25 - q * .3), k = Math.sin(q * Math.PI) * 11; x.fillStyle = 'rgba(255,250,235,.95)'; x.beginPath(); x.moveTo(gx, gy - k); x.quadraticCurveTo(gx, gy, gx + k, gy); x.quadraticCurveTo(gx, gy, gx, gy + k); x.quadraticCurveTo(gx, gy, gx - k, gy); x.quadraticCurveTo(gx, gy, gx, gy - k); x.fill(); }
   requestAnimationFrame(menuLoop);
 }
 function enterGame() {
