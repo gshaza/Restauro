@@ -30,7 +30,7 @@
     c.fillStyle = '#ffffff70'; c.beginPath(); c.ellipse(195, 262, 22, 46, -.5, 0, 7); c.fill();
     c.strokeStyle = '#7a3518'; c.lineWidth = 4; c.beginPath(); c.ellipse(256, 300, 110, 86, 0, .3, 2.8); c.stroke();
   }
-  function car(c) {
+  function car(c, b) {
     c.fillStyle = met(c, 0, 180, 0, 360, ['#ff6a55', '#d92c22', '#8e1612']); c.beginPath();
     c.moveTo(60, 330); c.lineTo(60, 280); c.quadraticCurveTo(62, 255, 110, 250); c.lineTo(165, 245); c.quadraticCurveTo(200, 180, 250, 176); c.lineTo(330, 176); c.quadraticCurveTo(370, 180, 395, 240); c.lineTo(430, 248); c.quadraticCurveTo(460, 255, 458, 290); c.lineTo(456, 330); c.closePath(); c.fill();
     c.fillStyle = '#bfe3f2'; c.beginPath(); c.moveTo(190, 246); c.quadraticCurveTo(215, 196, 250, 194); c.lineTo(280, 194); c.lineTo(280, 246); c.fill();
@@ -40,7 +40,7 @@
     c.fillStyle = ch; c.beginPath(); c.roundRect(46, 318, 84, 22, 8); c.roundRect(388, 318, 82, 22, 8); c.fill();
     c.fillStyle = '#ffe58a'; circle(c, 446, 272, 12);
     for (const x of [140, 380]) { c.fillStyle = '#1d1d22'; circle(c, x, 334, 44); c.fillStyle = ch; circle(c, x, 334, 22); c.fillStyle = '#5c666e'; circle(c, x, 334, 6); }
-    c.fillStyle = '#fff'; c.font = '800 28px Nunito'; c.textAlign = 'center'; c.fillText('7', 300, 300);
+    if (!b) { c.fillStyle = '#fff'; c.font = '800 28px Nunito'; c.textAlign = 'center'; c.fillText('7', 300, 300); }
     c.strokeStyle = '#fff'; c.lineWidth = 4; c.beginPath(); c.arc(300, 290, 24, 0, 7); c.stroke();
   }
   function robot(c) {
@@ -146,7 +146,7 @@
   }
   function mirrorBack(front, stampTxt) {
     return c => {
-      c.save(); c.translate(512, 0); c.scale(-1, 1); front(c); c.restore();
+      c.save(); c.translate(512, 0); c.scale(-1, 1); front(c, true); c.restore();
       c.save(); c.globalCompositeOperation = 'source-atop'; c.fillStyle = 'rgba(40,30,20,.22)'; c.fillRect(0, 0, 512, 512); c.restore();
       c.save(); c.globalCompositeOperation = 'source-atop'; stamp(c, 256, 300, 70, stampTxt, 'rgba(255,240,210,.55)'); c.restore();
     };
@@ -193,6 +193,136 @@
     c.fillStyle = '#3a2a22'; c.font = '800 14px Nunito'; c.textAlign = 'center'; c.fillText('GASTON', 256, 274); c.fillText('MADE IN FRANCE', 256, 296);
     c.fillStyle = met(c, 0, 320, 0, 370, BRASS); c.fillRect(250, 320, 12, 30); c.beginPath(); c.ellipse(256, 362, 30, 14, 0, 0, 7); c.fill();
   }
+  // ---------- objets ajoutés (v5) ----------
+  const SILVER = ['#ffffff', '#c9d0d6', '#8a949c', '#e6ebee', '#9aa4ab'];
+  function coin(c) {
+    c.fillStyle = met(c, 120, 120, 400, 400, SILVER); circle(c, 256, 256, 170);
+    c.fillStyle = met(c, 400, 400, 120, 120, SILVER); circle(c, 256, 256, 152);
+    c.strokeStyle = '#7a848c'; c.lineWidth = 3; c.beginPath(); c.arc(256, 256, 140, 0, 7); c.stroke();
+    c.fillStyle = '#7a848c'; for (let i = 0; i < 90; i++) { const a = i / 90 * 6.28; c.fillRect(256 + Math.cos(a) * 162 - 1.5, 256 + Math.sin(a) * 162 - 1.5, 3, 3); }
+    // profil allégorique : une femme au bonnet
+    c.fillStyle = met(c, 180, 150, 330, 360, ['#eef1f3', '#a9b2b9', '#d4dadf']);
+    c.beginPath(); c.moveTo(220, 360); c.quadraticCurveTo(200, 300, 222, 250); c.quadraticCurveTo(206, 236, 216, 222); c.quadraticCurveTo(226, 214, 222, 200); c.quadraticCurveTo(236, 150, 290, 150); c.quadraticCurveTo(320, 156, 322, 190); c.quadraticCurveTo(330, 250, 300, 290); c.quadraticCurveTo(300, 330, 320, 360); c.closePath(); c.fill();
+    c.fillStyle = '#8a949c'; c.beginPath(); c.moveTo(232, 196); c.quadraticCurveTo(250, 130, 330, 150); c.quadraticCurveTo(300, 170, 300, 196); c.closePath(); c.fill();
+    c.fillStyle = '#5a636a'; c.font = '800 26px Nunito'; c.textAlign = 'center';
+    c.font = '800 17px Nunito'; c.fillText('RÉPUBLIQUE FRANÇAISE', 256, 134); c.font = '800 22px Nunito'; c.fillText('1933', 256, 392);
+  }
+  function coinBack(c) {
+    c.fillStyle = met(c, 120, 120, 400, 400, SILVER); circle(c, 256, 256, 170);
+    c.fillStyle = met(c, 400, 400, 120, 120, SILVER); circle(c, 256, 256, 152);
+    c.fillStyle = '#7a848c'; for (let i = 0; i < 90; i++) { const a = i / 90 * 6.28; c.fillRect(256 + Math.cos(a) * 162 - 1.5, 256 + Math.sin(a) * 162 - 1.5, 3, 3); }
+    c.strokeStyle = '#8a949c'; c.lineWidth = 10; c.lineCap = 'round';
+    for (const s of [-1, 1]) { c.beginPath(); c.arc(256, 300, 110, s < 0 ? 2.2 : .3, s < 0 ? 2.9 : .95); c.stroke(); for (let i = 0; i < 6; i++) { const a = s < 0 ? 2.25 + i * .12 : .35 + i * .12; c.fillStyle = '#8a949c'; c.beginPath(); c.ellipse(256 + Math.cos(a) * 110, 300 + Math.sin(a) * 110, 14, 6, a + 1, 0, 7); c.fill(); } }
+    c.fillStyle = '#5a636a'; c.font = '800 120px Fraunces, serif'; c.textAlign = 'center'; c.fillText('5', 256, 290);
+    c.font = '800 34px Nunito'; c.fillText('FRANCS', 256, 340);
+  }
+  function watch(c) {
+    const g = BRASS;
+    c.strokeStyle = met(c, 0, 0, 0, 120, g); c.lineWidth = 14; c.beginPath(); c.arc(256, 70, 30, 0, 7); c.stroke();
+    c.fillStyle = met(c, 0, 90, 0, 130, g); c.beginPath(); c.roundRect(234, 92, 44, 38, 8); c.fill();
+    c.fillStyle = met(c, 100, 120, 420, 440, g); circle(c, 256, 290, 160);
+    c.fillStyle = met(c, 400, 420, 120, 150, g); circle(c, 256, 290, 142);
+    c.fillStyle = '#fbf6ea'; circle(c, 256, 290, 126);
+    c.fillStyle = '#2b2b30'; c.font = '700 26px Fraunces, serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    ['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'].forEach((t, i) => { const a = i / 12 * 6.28 - 1.57; c.fillText(t, 256 + Math.cos(a) * 100, 292 + Math.sin(a) * 100); });
+    c.strokeStyle = '#ece4d2'; c.lineWidth = 2; c.beginPath(); c.arc(256, 350, 22, 0, 7); c.stroke();
+    c.strokeStyle = '#2b2b30'; c.lineWidth = 6; c.lineCap = 'round'; c.beginPath(); c.moveTo(256, 290); c.lineTo(256, 215); c.moveTo(256, 290); c.lineTo(205, 318); c.stroke();
+    c.fillStyle = '#2b2b30'; circle(c, 256, 290, 8);
+    c.fillStyle = '#ffffff55'; c.beginPath(); c.ellipse(205, 220, 24, 56, .7, 0, 7); c.fill();
+  }
+  function watchBack(c) {
+    c.strokeStyle = met(c, 0, 0, 0, 120, BRASS); c.lineWidth = 14; c.beginPath(); c.arc(256, 70, 30, 0, 7); c.stroke();
+    c.fillStyle = met(c, 0, 90, 0, 130, BRASS); c.beginPath(); c.roundRect(234, 92, 44, 38, 8); c.fill();
+    c.fillStyle = met(c, 100, 120, 420, 440, BRASS); circle(c, 256, 290, 160);
+    c.strokeStyle = '#a07a2a'; c.lineWidth = 2; for (let r = 20; r < 140; r += 8) { c.beginPath(); c.arc(256, 290, r, 0, 7); c.stroke(); }
+    c.fillStyle = met(c, 180, 230, 330, 350, ['#fff1b8', '#d9a740', '#e6bb5a']); c.beginPath(); c.ellipse(256, 290, 70, 48, 0, 0, 7); c.fill();
+    c.fillStyle = '#6a4a10'; c.font = 'italic 700 40px Fraunces, serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('R. M.', 256, 292);
+  }
+  function medal(c) {
+    c.fillStyle = '#1f5fae'; c.beginPath(); c.moveTo(196, 40); c.lineTo(316, 40); c.lineTo(300, 200); c.lineTo(212, 200); c.closePath(); c.fill();
+    c.fillStyle = '#ffffff'; c.fillRect(236, 40, 40, 160); c.fillStyle = '#c33b2e'; c.fillRect(248, 40, 16, 160);
+    c.fillStyle = met(c, 0, 190, 0, 220, BRASS); c.beginPath(); c.roundRect(206, 196, 100, 24, 6); c.fill();
+    c.fillStyle = met(c, 140, 230, 380, 470, BRASS); circle(c, 256, 340, 118);
+    c.fillStyle = met(c, 380, 470, 140, 230, BRASS); circle(c, 256, 340, 100);
+    // bouée et ancre
+    c.strokeStyle = '#8a5c18'; c.lineWidth = 12; c.beginPath(); c.arc(256, 340, 56, 0, 7); c.stroke();
+    c.lineWidth = 9; c.beginPath(); c.moveTo(256, 296); c.lineTo(256, 392); c.moveTo(232, 312); c.lineTo(280, 312); c.stroke();
+    c.beginPath(); c.arc(256, 370, 26, .3, 2.84); c.stroke();
+  }
+  function medalBack(c) {
+    c.fillStyle = '#17487f'; c.beginPath(); c.moveTo(196, 40); c.lineTo(316, 40); c.lineTo(300, 200); c.lineTo(212, 200); c.closePath(); c.fill();
+    c.fillStyle = met(c, 0, 190, 0, 220, BRASS); c.beginPath(); c.roundRect(206, 196, 100, 24, 6); c.fill();
+    c.fillStyle = met(c, 140, 230, 380, 470, BRASS); circle(c, 256, 340, 118);
+    c.fillStyle = '#6a4a10'; c.font = 'italic 700 24px Fraunces, serif'; c.textAlign = 'center';
+    c.fillText('à Yvonne Le Bihan', 256, 320); c.fillText('Port-Marin', 256, 352); c.font = '700 20px Nunito'; c.fillText('12 août 1947', 256, 384);
+  }
+  function bell(c, b) {
+    c.fillStyle = met(c, 0, 0, 512, 0, BRASS);
+    c.beginPath(); c.roundRect(236, 50, 40, 60, 10); c.fill(); c.strokeStyle = met(c, 0, 0, 512, 0, BRASS); c.lineWidth = 14; c.beginPath(); c.arc(256, 56, 26, Math.PI, 0); c.stroke();
+    c.fillStyle = met(c, 120, 0, 400, 0, ['#fff1b8', '#d9a740', '#8a5c18', '#c99a3a', '#6a4410']);
+    c.beginPath(); c.moveTo(196, 110); c.quadraticCurveTo(256, 90, 316, 110); c.quadraticCurveTo(340, 200, 350, 330); c.quadraticCurveTo(380, 360, 400, 380); c.lineTo(112, 380); c.quadraticCurveTo(132, 360, 162, 330); c.quadraticCurveTo(172, 200, 196, 110); c.fill();
+    c.fillStyle = met(c, 0, 370, 0, 400, BRASS); c.beginPath(); c.ellipse(256, 384, 146, 18, 0, 0, 7); c.fill();
+    c.fillStyle = '#6a4410'; circle(c, 256, 420, 18); c.fillRect(252, 380, 8, 30);
+    if (!b) { c.fillStyle = '#6a4410'; c.font = '700 26px Fraunces, serif'; c.textAlign = 'center'; c.fillText('LA MARIE-JEANNE', 256, 270); c.font = '800 20px Nunito'; c.fillText('PORT-MARIN · 1926', 256, 302); }
+    c.fillStyle = '#ffffff60'; c.beginPath(); c.ellipse(205, 210, 14, 70, .12, 0, 7); c.fill();
+  }
+  function compass(c) {
+    c.fillStyle = met(c, 0, 400, 0, 470, ['#c58a52', '#8a5428', '#5a3416']); c.beginPath(); c.roundRect(76, 76, 360, 360, 30); c.fill();
+    c.fillStyle = met(c, 140, 140, 380, 380, BRASS); circle(c, 256, 256, 150);
+    c.fillStyle = '#f6efdd'; circle(c, 256, 256, 128);
+    c.strokeStyle = '#2b2b30'; c.lineWidth = 2; for (let i = 0; i < 32; i++) { const a = i / 32 * 6.28, r1 = i % 8 ? 112 : 100; c.beginPath(); c.moveTo(256 + Math.cos(a) * r1, 256 + Math.sin(a) * r1); c.lineTo(256 + Math.cos(a) * 126, 256 + Math.sin(a) * 126); c.stroke(); }
+    c.fillStyle = '#2b2b30'; c.font = '800 24px Fraunces, serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    [['N', 0, -82], ['E', 82, 0], ['S', 0, 82], ['O', -82, 0]].forEach(([t, x, y]) => c.fillText(t, 256 + x, 256 + y));
+    c.fillStyle = '#c33b2e'; c.beginPath(); c.moveTo(256, 170); c.lineTo(272, 256); c.lineTo(240, 256); c.fill();
+    c.fillStyle = '#2b3a5a'; c.beginPath(); c.moveTo(256, 342); c.lineTo(272, 256); c.lineTo(240, 256); c.fill();
+    c.fillStyle = met(c, 0, 0, 0, 512, BRASS); circle(c, 256, 256, 9);
+    c.fillStyle = '#ffffff50'; c.beginPath(); c.ellipse(210, 200, 30, 70, .7, 0, 7); c.fill();
+    c.fillStyle = met(c, 0, 0, 0, 512, BRASS); for (const [x, y] of [[100, 100], [412, 100], [100, 412], [412, 412]]) circle(c, x, y, 9);
+  }
+  function compassBack(c) {
+    c.fillStyle = met(c, 0, 76, 0, 436, ['#b07a46', '#7a4a22', '#4a2a10']); c.beginPath(); c.roundRect(76, 76, 360, 360, 30); c.fill();
+    c.strokeStyle = '#5a3416'; c.lineWidth = 3; for (let y = 110; y < 420; y += 34) { c.beginPath(); c.moveTo(90, y); c.bezierCurveTo(200, y - 6, 300, y + 6, 422, y); c.stroke(); }
+    c.fillStyle = met(c, 0, 0, 512, 0, BRASS); for (const [x, y] of [[100, 100], [412, 100], [100, 412], [412, 412]]) circle(c, x, y, 9);
+    c.fillStyle = met(c, 150, 210, 360, 300, ['#fff1b8', '#d9a740', '#e6bb5a']); c.beginPath(); c.roundRect(156, 216, 200, 80, 10); c.fill();
+    c.fillStyle = '#6a4a10'; c.font = '700 22px Fraunces, serif'; c.textAlign = 'center'; c.fillText('Chalutier Ar Mor', 256, 250); c.font = '800 16px Nunito'; c.fillText('ATELIERS LE GOFF', 256, 278);
+  }
+  function grinder(c, b) {
+    c.fillStyle = met(c, 0, 260, 0, 460, ['#c58a52', '#8a5428', '#5a3416']); c.beginPath(); c.roundRect(136, 250, 240, 200, 12); c.fill();
+    c.fillStyle = '#4a2a10'; c.beginPath(); c.roundRect(176, 380, 160, 50, 6); c.fill(); c.fillStyle = met(c, 0, 0, 512, 0, BRASS); circle(c, 256, 405, 10);
+    c.fillStyle = met(c, 150, 0, 360, 0, ['#9aa4ab', '#5a636a', '#c9d0d6', '#6d7880']); c.beginPath(); c.moveTo(150, 250); c.lineTo(362, 250); c.lineTo(330, 180); c.lineTo(182, 180); c.closePath(); c.fill();
+    c.fillStyle = '#3a3a40'; c.beginPath(); c.ellipse(256, 180, 74, 16, 0, 0, 7); c.fill();
+    c.strokeStyle = met(c, 0, 0, 512, 0, CHROME); c.lineWidth = 10; c.lineCap = 'round'; c.beginPath(); c.moveTo(256, 170); c.lineTo(256, 130); c.lineTo(380, 100); c.stroke();
+    c.fillStyle = met(c, 0, 60, 0, 120, ['#c58a52', '#5a3416']); c.beginPath(); c.ellipse(384, 84, 16, 26, 0, 0, 7); c.fill();
+    c.fillStyle = met(c, 0, 0, 0, 512, CHROME); circle(c, 256, 130, 12);
+    if (!b) { c.fillStyle = '#e8d6ae'; c.beginPath(); c.roundRect(186, 286, 140, 56, 8); c.fill(); c.fillStyle = '#5a3416'; c.font = '700 22px Fraunces, serif'; c.textAlign = 'center'; c.fillText('Café', 256, 312); c.font = '800 13px Nunito'; c.fillText('MOULIN MARIN', 256, 332); }
+  }
+  function iron(c, b) {
+    c.fillStyle = met(c, 0, 220, 0, 420, ['#6d7880', '#2e3338', '#4a5258']);
+    c.beginPath(); c.moveTo(80, 400); c.lineTo(110, 300); c.quadraticCurveTo(200, 230, 400, 250); c.quadraticCurveTo(450, 300, 440, 400); c.closePath(); c.fill();
+    c.fillStyle = met(c, 0, 390, 0, 420, CHROME); c.beginPath(); c.moveTo(70, 400); c.lineTo(450, 400); c.lineTo(446, 420); c.lineTo(76, 420); c.fill();
+    c.fillStyle = '#2e3338'; c.fillRect(170, 190, 16, 70); c.fillRect(360, 200, 16, 60);
+    c.fillStyle = met(c, 0, 140, 0, 200, ['#c58a52', '#8a5428', '#5a3416']); c.beginPath(); c.roundRect(150, 140, 250, 56, 28); c.fill();
+    c.fillStyle = '#ffffff30'; c.beginPath(); c.ellipse(260, 290, 120, 18, -.08, 0, 7); c.fill();
+    if (!b) { c.fillStyle = '#9aa4ab'; c.font = '800 22px Nunito'; c.textAlign = 'center'; c.fillText('N° 6', 300, 350); }
+  }
+  function jug(c) {
+    const en = met(c, 140, 0, 380, 0, ['#ffffff', '#f3efe6', '#d9d3c6']);
+    c.strokeStyle = '#f0ebe0'; c.lineWidth = 26; c.beginPath(); c.moveTo(352, 180); c.bezierCurveTo(440, 170, 440, 330, 350, 330); c.stroke();
+    c.strokeStyle = '#1f3f7a'; c.lineWidth = 4; c.beginPath(); c.moveTo(352, 167); c.bezierCurveTo(452, 158, 452, 342, 350, 343); c.stroke();
+    c.fillStyle = en; c.beginPath(); c.moveTo(150, 130); c.lineTo(340, 130); c.lineTo(370, 110); c.lineTo(350, 160); c.quadraticCurveTo(400, 300, 360, 440); c.lineTo(152, 440); c.quadraticCurveTo(112, 300, 162, 160); c.closePath(); c.fill();
+    c.strokeStyle = '#1f3f7a'; c.lineWidth = 8; c.beginPath(); c.moveTo(150, 130); c.lineTo(340, 130); c.lineTo(370, 110); c.stroke(); c.beginPath(); c.moveTo(152, 440); c.lineTo(360, 440); c.stroke();
+    c.fillStyle = '#2f6fd0'; for (const [x, y] of [[200, 260], [256, 300], [312, 260], [228, 350], [284, 350]]) { for (let k = 0; k < 5; k++) { const a = k / 5 * 6.28; c.beginPath(); c.ellipse(x + Math.cos(a) * 12, y + Math.sin(a) * 12, 9, 6, a, 0, 7); c.fill(); } c.fillStyle = '#e0a92e'; circle(c, x, y, 6); c.fillStyle = '#2f6fd0'; }
+  }
+  const NEW_OBJECTS = [
+    { id: 'coin', name: 'Pièce de 5 francs', era: 'Monnaie d\'argent, 1933', draw: coin, back: coinBack, price: 12, tier: 0, layers: { tarnish: 1, dirt: .7 }, chip: '#8a949c', find: 'Une date rare : frappée seulement en 1933', story: 'Elle a dormi 80 ans dans une fente du parquet de la boulangerie Kervella. Le boulanger la gardait « pour porter chance » à côté de la caisse.' },
+    { id: 'jug', name: 'Pichet émaillé', era: 'Pichet de ferme, 1925', draw: jug, back: mirrorBack(jug, ['ÉMAILLERIE', 'DE PORT-MARIN']), price: 25, tier: 0, layers: { dust: .9, chips: .7 }, chip: '#4a4a50', find: 'Un bouchon de liège marqué « Cidre Le Bihan »', story: 'Le pichet du cidre de la ferme Le Bihan. Il passait de table en table pendant la fête des moissons.' },
+    { id: 'iron', name: 'Fer à repasser', era: 'Fer de blanchisseuse, 1910', draw: iron, back: mirrorBack(iron, ['FONDERIE', 'N° 6']), price: 45, tier: 1, layers: { rust: 1, dust: .6 }, chip: '#2e3338', find: 'Un ruban de dentelle coincé sous la poignée', story: 'Le fer de Germaine, la blanchisseuse du port. On le chauffait sur le poêle, et elle repassait les coiffes de dentelle pour les jours de fête.' },
+    { id: 'grinder', name: 'Moulin à café', era: 'Moulin de cuisine, 1935', draw: grinder, back: mirrorBack(grinder, ['MOULIN', 'MARIN']), price: 55, tier: 1, layers: { grease: .7, dust: .8, rust: .4 }, chip: '#8a5428', find: 'Trois grains de café, torréfiés en 1960', story: 'Tous les matins à 6 h, le bruit de ce moulin réveillait la maison Morel. Personne n\'a jamais réussi à le régler plus fin.' },
+    { id: 'compass', name: 'Boussole de marin', era: 'Compas de chalutier, 1948', draw: compass, back: compassBack, price: 65, tier: 1, layers: { tarnish: .9, dirt: .8 }, chip: '#8a5428', find: 'Un cap noté au crayon : 270°, « le banc aux maquereaux »', story: 'La boussole du chalutier Ar Mor. Le capitaine Kervella jurait qu\'elle indiquait toujours le meilleur banc de poissons.' },
+    { id: 'watch', name: 'Montre à gousset', era: 'Montre de cheminot, 1912', draw: watch, back: watchBack, price: 120, tier: 2, layers: { tarnish: 1, dust: .5 }, chip: '#8a5c18', find: 'Une photo minuscule cachée dans le boîtier', story: 'Gravée « R. M. » : René Morel, le conducteur du premier train. C\'est son père qui la lui avait donnée le jour de sa titularisation.' },
+    { id: 'bell', name: 'Cloche de bateau', era: 'Cloche de la Marie-Jeanne, 1926', draw: bell, back: mirrorBack(bell, ['FONDERIE', 'DU PORT']), price: 160, tier: 2, layers: { tarnish: 1, dirt: .9 }, chip: '#8a5c18', find: 'Un ex-voto glissé à l\'intérieur', story: 'La cloche de la Marie-Jeanne, le plus vieux bateau du port. Elle sonnait le retour de pêche, et tout le village descendait sur le quai.' },
+    { id: 'medal', name: 'Médaille de sauvetage', era: 'Remise en 1947', draw: medal, back: medalBack, price: 260, tier: 3, layers: { tarnish: 1, dust: .7, grease: .4 }, chip: '#8a5c18', find: 'Une coupure de journal pliée en quatre', story: 'Yvonne Le Bihan, 17 ans, a ramené à la nage deux pêcheurs tombés à l\'eau pendant la tempête du 12 août 1947. Elle n\'en a jamais parlé.' },
+  ];
   // tier : débloqué selon la réputation du musée
   window.RESTAURO_OBJECTS = [
     { id: 'plaque', find: 'Une photo de mariage glissée derrière la plaque', story: "Marcel tenait le Café du Port. Chaque matin, il accrochait cette plaque avant d'ouvrir. Sa fille l'a gardée quand le café a fermé, en 1979.", name: 'Plaque émaillée', era: 'Café du port, 1952', draw: plaque, back: plaqueBack, price: 20, tier: 0, layers: { dirt: 1, rust: .6, chips: .6 }, chip: '#8f979e' },
@@ -206,5 +336,6 @@
     { id: 'gramophone', find: 'Un disque de valse, 78 tours', story: "Le gramophone du bal du samedi, à l'hôtel de la Plage. On dit que la moitié des couples du village s'y sont rencontrés.", name: 'Gramophone', era: 'Pavillon en laiton, 1910', draw: gramophone, back: mirrorBack(gramophone, ['DUVAL ET FILS', 'PARIS 1910']), price: 200, tier: 3, layers: { dust: 1, tarnish: .9, chips: .5 }, chip: '#e2c38e' },
     { id: 'helmet', find: 'Une plaque gravée : Scaphandrier Le Goff', story: "Yves Le Goff a remonté avec ce casque la cloche de l'ancienne église engloutie. Elle sonne aujourd'hui sur la place du port.", name: 'Casque de scaphandrier', era: 'Marine marchande, 1934', draw: helmet, back: mirrorBack(helmet, ['ATELIERS', 'LE GOFF']), price: 320, tier: 3, layers: { dirt: 1, tarnish: 1 }, chip: '#8a5c18' },
   ];
+  window.RESTAURO_OBJECTS.push(...NEW_OBJECTS);
   window.RESTAURO_TIERS = [0, 3, 8, 15]; // réputation nécessaire par palier
 })();

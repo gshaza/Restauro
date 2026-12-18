@@ -19,12 +19,12 @@ const TOOLS = [
   { id: 'polisher', name: 'Polisseuse', base: false, lvl: 5, cost: 900, r: 54, eff: { tarnish: .4 }, snd: [1100, 1], col: '#b0e0a0' },
 ];
 const SETS = [
+  { name: 'Le port', ids: ['plaque', 'lantern', 'compass', 'bell', 'helmet'], bonus: 'Outils 15 % plus efficaces', key: 'tool' },
+  { name: 'La maison', ids: ['jug', 'teapot', 'iron', 'grinder', 'clock'], bonus: 'Visiteurs +30 %', key: 'visit' },
+  { name: 'Petits trésors', ids: ['coin', 'watch', 'medal'], bonus: 'XP +25 %', key: 'xp' },
   { name: 'Enfance', ids: ['car', 'robot'], bonus: 'Ventes +15 %', key: 'sell' },
-  { name: 'La maison', ids: ['teapot', 'clock', 'lantern'], bonus: 'Visiteurs +30 %', key: 'visit' },
-  { name: 'Le port', ids: ['plaque', 'helmet'], bonus: 'Outils +15 % plus efficaces', key: 'tool' },
   { name: 'Son et image', ids: ['radio', 'camera', 'gramophone'], bonus: 'Commandes +25 %', key: 'order' },
 ];
-const HALLS = [{ name: 'Salle du port', ids: ['plaque', 'helmet', 'lantern', 'clock'] }, { name: 'Salle des jouets', ids: ['car', 'robot'] }, { name: 'Salon d\'autrefois', ids: ['teapot', 'radio', 'camera', 'gramophone'] }];
 const CLIENTS = ['Mme Rose', 'M. Kervella', 'Le Musée de la Marine', 'Odette, antiquaire', 'Un collectionneur pressé', 'Le café du port', 'Mlle Le Bihan', 'M. Morel'];
 const STAR_MULT = [1, 1, 1.5, 2.2];
 const TIER_LVL = [1, 3, 5, 8];
@@ -32,7 +32,7 @@ const xpNeed = l => Math.round(40 * Math.pow(l, 1.5));
 
 // ---------- état ----------
 const KEY = 'restauro-v3';
-const fresh = () => ({ coins: 60, xp: 0, lvl: 1, tools: { blower: 1, brush: 1, foam: 1, spray: 1, sander: 1, paint: 1, cloth: 1 }, inv: [], museum: {}, orders: [], offers: [], job: null, lastSeen: Date.now(), tip: 0, pend: 0, seen: {}, firstFree: true });
+const fresh = () => ({ coins: 60, xp: 0, lvl: 1, tools: { blower: 1, brush: 1, foam: 1, spray: 1, sander: 1, paint: 1, cloth: 1 }, inv: [], museum: {}, orders: [], offers: [], job: null, lastSeen: Date.now(), tip: 0, pend: 0, seen: {}, firstFree: true, opt: { sound: true, vib: true } });
 let st = fresh();
 function load() { try { const s = JSON.parse(localStorage.getItem(KEY) || localStorage.getItem('restauro-v2') || 'null'); if (s) { st = Object.assign(fresh(), s); st.tools = Object.assign(fresh().tools, s.tools); if (st.job && !Array.isArray(st.job.saved)) { delete st.job.saved; delete st.job.init; } } } catch (e) {} }
 function save() { st.lastSeen = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
@@ -48,7 +48,7 @@ const stars = n => '★'.repeat(n) + '<span style="opacity:.25">' + '★'.repeat
 let toastT;
 function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), 2400); }
 const setDone = k => SETS.find(s => s.key === k && s.ids.every(id => st.museum[id]));
-const bonus = k => setDone(k) ? { sell: 1.15, visit: 1.3, tool: 1.15, order: 1.25 }[k] : 1;
+const bonus = k => setDone(k) ? { sell: 1.15, visit: 1.3, tool: 1.15, order: 1.25, xp: 1.25 }[k] : 1;
 
 // ---------- hasard reproductible ----------
 const rng = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -226,14 +226,14 @@ const snd = {
       s.connect(this.f).connect(this.g).connect(ac.destination); s.start();
     } catch (e) {}
   },
-  set(v, hz) { if (!this.ac) return; const t = this.ac.currentTime; this.g.gain.setTargetAtTime(v, t, .04); this.f.frequency.setTargetAtTime(hz, t, .05); },
+  set(v, hz) { if (!this.ac) return; if (st.opt?.sound === false) v = 0; const t = this.ac.currentTime; this.g.gain.setTargetAtTime(v, t, .04); this.f.frequency.setTargetAtTime(hz, t, .05); },
   notes(n, type = 'sine', vol = .2) {
-    if (!this.ac) return; const t = this.ac.currentTime;
+    if (!this.ac || st.opt?.sound === false) return; const t = this.ac.currentTime;
     n.forEach((f, i) => { const o = this.ac.createOscillator(), g = this.ac.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(.0001, t + i * .08); g.gain.exponentialRampToValueAtTime(vol, t + i * .08 + .02); g.gain.exponentialRampToValueAtTime(.0001, t + i * .08 + .5); o.connect(g).connect(this.ac.destination); o.start(t + i * .08); o.stop(t + i * .08 + .55); });
   },
   coin() { this.notes([988, 1319], 'square', .06); },
 };
-const buzz = p => { try { navigator.vibrate?.(p); } catch (e) {} };
+const buzz = p => { if (st.opt?.vib === false) return; try { navigator.vibrate?.(p); } catch (e) {} };
 
 // ---------- navigation ----------
 let view = 'atelier';
@@ -345,16 +345,38 @@ $('v-reserve').addEventListener('click', e => {
 const visitRate = () => Object.values(st.museum).reduce((a, it) => a + byId(it.id).price * STAR_MULT[it.stars] * (it.mark ? 1.5 : 1), 0) * .03 * bonus('visit'); // pièces par minute
 function renderMuseum() {
   const n = Object.keys(st.museum).length;
-  $('visitors').innerHTML = `<b>${n}/${OBJ.length}</b> pièces exposées · ${visitRate().toFixed(1).replace('.', ',')} pièces/min<br><small>Pourboires en attente : ${fmt(st.pend)}</small>`;
+  $('visitors').innerHTML = `<span class="big1">${n}<small>/${OBJ.length}</small></span><span>objets exposés<br><small>${visitRate().toFixed(1).replace('.', ',')} pièces par minute de pourboires</small></span>`;
+  $('collect').textContent = st.pend >= 1 ? 'Récolter ' + fmt(st.pend) : 'Rien à récolter';
   $('collect').disabled = st.pend < 1;
-  $('sets').innerHTML = SETS.map(s => { const have = s.ids.filter(id => st.museum[id]).length, done = have === s.ids.length; return `<div class="set${done ? ' done' : ''}"><b>${esc(s.name)}</b> · ${have}/${s.ids.length} · ${done ? 'Actif : ' : 'Bonus : '}${esc(s.bonus)}</div>`; }).join('');
-  $('halls').innerHTML = HALLS.map(h => `<div class="hall"><h3>${esc(h.name)}</h3><div class="rack">${h.ids.map(id => { const it = st.museum[id], o = byId(id), lock = TIER_LVL[o.tier] > st.lvl; return `<button class="cell${it ? '' : ' emptyS'}" style="min-height:0" data-story="${id}" ${it ? '' : 'disabled'}><canvas width="300" height="300" data-th="${id}"></canvas><span class="tag2">${it ? esc(o.name) + ' <span class="stars">' + stars(it.stars) + '</span>' : lock ? 'Niveau ' + TIER_LVL[o.tier] : 'Emplacement libre'}</span><span class="plank"></span></button>`; }).join('')}</div>${h.ids.length > 2 ? '<p class="rackHint">Fais défiler l\'étagère →</p>' : ''}</div>`).join('');
+  $('sets').innerHTML = '';
+  $('halls').innerHTML = SETS.map(set => {
+    const have = set.ids.filter(id => st.museum[id]).length, done = have === set.ids.length;
+    return `<section class="hall"><div class="hallHead"><h3>${esc(set.name)}</h3><span class="prog${done ? ' done' : ''}">${have}/${set.ids.length}</span></div>
+    <p class="bonusL${done ? ' on' : ''}">${done ? 'Collection complète : ' : 'Complète-la pour gagner : '}${esc(set.bonus)}</p>
+    <div class="rack">${set.ids.map(id => {
+      const it = st.museum[id], o = byId(id), lock = TIER_LVL[o.tier] > st.lvl, inRes = st.inv.findIndex(x => x.id === id);
+      let label, cls = '', act = '';
+      if (it) label = esc(o.name) + ' <span class="stars">' + stars(it.stars) + '</span>';
+      else if (inRes >= 0) { label = esc(o.name); cls = ' ready'; act = `<span class="expo" data-expose="${inRes}">Exposer</span>`; }
+      else if (lock) { label = 'Débloqué au niveau ' + TIER_LVL[o.tier]; cls = ' emptyS'; }
+      else { label = 'À trouver à la brocante'; cls = ' emptyS'; }
+      return `<button class="cell${cls}" data-story="${it ? id : ''}" ${it || inRes >= 0 ? '' : 'aria-disabled="true"'}><canvas width="300" height="300" data-th="${id}"></canvas>${act}<span class="tag2">${label}</span><span class="plank"></span></button>`;
+    }).join('')}</div></section>`;
+  }).join('');
   document.querySelectorAll('#halls [data-th]').forEach(c => thumb(c, c.dataset.th));
 }
 $('halls').addEventListener('click', e => {
-  const b = e.target.closest('[data-story]'); if (!b || b.disabled) return;
+  const ex = e.target.closest('[data-expose]');
+  if (ex) {
+    const it = st.inv.splice(+ex.dataset.expose, 1)[0]; if (!it) return;
+    st.museum[it.id] = it; snd.notes([659, 880]); toast(byId(it.id).name + ' exposé au musée');
+    const s2 = SETS.find(x => x.ids.includes(it.id) && x.ids.every(id => st.museum[id]));
+    if (s2 && !st.seen['set-' + s2.name]) { st.seen['set-' + s2.name] = 1; setTimeout(() => modal(`<h2>Collection complète</h2><p><b>${esc(s2.name)}</b></p><p>Bonus permanent : ${esc(s2.bonus)}</p><div class="btns"><button class="big" data-close>Génial</button></div>`), 300); }
+    save(); render(); return;
+  }
+  const b = e.target.closest('[data-story]'); if (!b || !b.dataset.story) return;
   const o = byId(b.dataset.story), it = st.museum[o.id];
-  modal(`<canvas id="storyC" width="400" height="400" style="width:180px;height:180px"></canvas><h2>${esc(o.name)}</h2><p class="stars">${stars(it.stars)}</p><p><i>${esc(o.era)}</i></p><p>${esc(o.story)}</p>${it.mark ? '<p><b>Trouvaille :</b> ' + esc(o.find) + '</p>' : ''}<div class="btns"><button class="big" data-close>Fermer</button></div>`);
+  modal(`<canvas id="storyC" width="400" height="400" style="width:180px;height:180px"></canvas><h2>${esc(o.name)}</h2><p class="stars">${stars(it.stars)}</p><p><i>${esc(o.era)}</i></p><p class="story">${esc(o.story)}</p>${it.mark ? '<p><b>Trouvaille :</b> ' + esc(o.find) + '</p>' : ''}<div class="btns"><button class="big" data-close>Fermer</button></div>`);
   thumb($('storyC'), o.id);
 });
 $('collect').onclick = () => { if (st.pend < 1) return; const g = Math.floor(st.pend); st.coins += g; st.pend -= g; snd.coin(); toast('Pourboires des visiteurs  +' + fmt(g)); save(); render(); };
@@ -531,7 +553,7 @@ function finish() {
   for (const sd of inst.sides) { for (const k of LAYERS) sd.L[k].getContext('2d').clearRect(0, 0, S, S); sd.foam.getContext('2d').clearRect(0, 0, S, S); }
   shine = 0; snd.notes([784, 988, 1175, 1568]); buzz([30, 50, 30]);
   const o = byId(st.job.id), it = { id: o.id, stars: st.job.stars, mark: inst.sides.some(sd => sd.find?.found) };
-  const xp = Math.round(o.price * STAR_MULT[it.stars] / 2 + 10);
+  const xp = Math.round((o.price * STAR_MULT[it.stars] / 2 + 10) * bonus('xp'));
   const firstTime = !st.seen['obj-' + o.id]; st.seen['obj-' + o.id] = 1;
   st.inv.push(it); st.job = null; save();
   setTimeout(() => {
@@ -760,25 +782,30 @@ function menuArt() {
   x.fillStyle = '#e0a92e'; for (let i = 0; i < 26; i++) { const px = (i * 97 % 100) / 100 * r.width, py = (i * 53 % 100) / 100 * sh * .9; x.globalAlpha = .15 + (i % 3) * .1; x.beginPath(); x.arc(px, py, 1.5 + (i % 3), 0, 7); x.fill(); }
   x.globalAlpha = 1;
 }
-$('play').onclick = () => {
+function enterGame() {
+  if ($('game').classList.contains('on')) return;
   snd.init();
   $('menu').classList.remove('on'); $('game').classList.add('on');
-  // pourboires accumulés hors du jeu (3 h max)
   const away = Math.min((Date.now() - st.lastSeen) / 60000, 180);
   if (away > 1 && visitRate() > 0) { const g = visitRate() * away; st.pend += g; toast('Les visiteurs ont laissé ' + fmt(g) + ' pièces de pourboire'); }
   if (st.job) openJob();
-  go(st.job ? 'atelier' : (st.inv.length || Object.keys(st.museum).length ? 'atelier' : 'brocante'));
-  if (!st.seen.intro) { st.seen.intro = 1; modal(`<h2>Bienvenue à Port-Marin</h2><p>Tu reprends le vieil atelier de restauration du village. Chaque objet oublié cache une histoire, et parfois une trouvaille.</p><p>Commence par la brocante : le premier objet est offert.</p><div class="btns"><button class="big" data-close>C'est parti</button></div>`); }
+  go('atelier');
+  if (!st.seen.intro) { st.seen.intro = 1; modal(`<h2>Bienvenue à Port-Marin</h2><p>Tu reprends le vieil atelier de restauration du village. Chaque objet oublié cache une histoire, et parfois une trouvaille.</p><p>Commence par la brocante : le premier objet est offert.</p><div class="btns"><button class="big" data-go="brocante" data-close>Aller à la brocante</button></div>`); }
   save();
+}
+$('menu').addEventListener('click', enterGame);
+$('menuBtn').onclick = () => {
+  const o = st.opt || (st.opt = { sound: true, vib: true });
+  modal(`<h2>Réglages</h2><div class="opts"><label><span>Son</span><input type="checkbox" id="optSound" ${o.sound !== false ? 'checked' : ''}></label><label><span>Vibrations</span><input type="checkbox" id="optVib" ${o.vib !== false ? 'checked' : ''}></label></div><div class="btns"><button class="big" data-close>Fermer</button><button id="toTitle">Écran d'accueil</button><button id="askReset" class="danger">Recommencer la partie</button></div>`);
+  $('optSound').onchange = e => { o.sound = e.target.checked; if (!o.sound) snd.set(0, 800); save(); };
+  $('optVib').onchange = e => { o.vib = e.target.checked; save(); };
+  $('toTitle').onclick = () => { closeModal(); saveJob(); save(); $('game').classList.remove('on'); $('menu').classList.add('on'); requestAnimationFrame(menuArt); };
+  $('askReset').onclick = () => modal(`<h2>Recommencer ?</h2><p>Tout sera effacé : pièces, objets, musée et niveau. C'est définitif.</p><div class="btns"><button class="danger big" id="yesReset">Tout effacer et recommencer</button><button data-close>Annuler</button></div>`);
 };
-$('menuBtn').onclick = () => { saveJob(); save(); $('game').classList.remove('on'); $('menu').classList.add('on'); updMenu(); requestAnimationFrame(menuArt); };
-$('reset').onclick = () => modal(`<h2>Nouvelle partie ?</h2><p>Ta progression actuelle sera effacée.</p><div class="btns"><button class="big" id="yesReset">Tout recommencer</button><button data-close>Annuler</button></div>`);
-document.addEventListener('click', e => { if (e.target.id === 'yesReset') { st = fresh(); inst = null; save(); closeModal(); updMenu(); } });
-function updMenu() { const started = st.seen.intro; $('play').textContent = started ? 'Continuer' : 'Jouer'; $('reset').style.display = started ? '' : 'none'; $('menuStats').innerHTML = started ? `<span><b>${st.lvl}</b>niveau</span><span><b>${fmt(st.coins)}</b>pièces</span><span><b>${Object.keys(st.museum).length}/${OBJ.length}</b>au musée</span>` : ''; $('menuStats').style.display = started ? '' : 'none'; }
+document.addEventListener('click', e => { if (e.target.id === 'yesReset') { st = fresh(); inst = null; save(); closeModal(); $('game').classList.remove('on'); $('menu').classList.add('on'); requestAnimationFrame(menuArt); } });
 addEventListener('pagehide', () => { saveJob(); save(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { saveJob(); save(); } });
-setInterval(() => { if (view === 'musee' && $('game').classList.contains('on')) { const e = $('visitors').querySelector('small'); if (e) e.textContent = 'Pourboires en attente : ' + fmt(st.pend); $('collect').disabled = st.pend < 1; } hudTop(); }, 1000);
-updMenu();
+setInterval(() => { if (view === 'musee' && $('game').classList.contains('on')) { $('collect').textContent = st.pend >= 1 ? 'Récolter ' + fmt(st.pend) : 'Rien à récolter'; $('collect').disabled = st.pend < 1; } hudTop(); }, 1000);
 (document.fonts?.ready || Promise.resolve()).then(() => { menuArt(); });
 addEventListener('resize', () => { if ($('menu').classList.contains('on')) menuArt(); });
 requestAnimationFrame(frame);
