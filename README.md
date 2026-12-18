@@ -30,3 +30,11 @@ Tout est en JavaScript sans dépendance ni étape de build.
 ## Suite prévue
 
 Sons enregistrés par outil et musique douce, 20 objets puis plus, des lieux du village qui rouvrent avec les collections, puis l'emballage Android avec Capacitor.
+
+## Nouveautés v7
+- Accueil : la façade de l'atelier (enseigne, store, vitrine animée).
+- Finition des objets : contour, volume et liseré de lumière.
+- Un son par outil (moteurs, souffle, bulles, grincement).
+- Arrivage du jour à la brocante, courrier du jour (série de 7 jours), carnet des trouvailles.
+- Confettis en fin de restauration, compteur de pièces animé.
+- Musée épuré : une collection à la fois, en onglets.

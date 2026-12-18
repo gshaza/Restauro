@@ -98,7 +98,6 @@ button.chip{min-height:40px;font-weight:700;color:var(--ink)}
 /* musée */
 #museumTop{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px;margin:6px 0 10px}
 #museumTop small{color:var(--mute)}
-#sets{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
 .set{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 10px;font-size:14px}
 .set b{color:var(--acc)}
 .set.done{background:#e1f2e6;border-color:#bfe0c9}
@@ -138,8 +137,6 @@ button.chip{min-height:40px;font-weight:700;color:var(--ink)}
 .opts input{width:24px;height:24px;accent-color:var(--acc2)}
 button.danger{background:#fbe3dc;color:#b0321a;box-shadow:none}
 button.danger.big{background:#c8442a;color:#fff;box-shadow:0 4px 0 #8f2c18}
-#visitors{display:flex;align-items:center;gap:10px;line-height:1.2}
-#visitors small{color:var(--mute);font-size:13px}
 .big1{font:700 34px Fraunces,serif;color:var(--acc2)}
 .big1 small{font-size:18px;color:var(--mute)}
 .hallHead{display:flex;align-items:center;justify-content:space-between;margin-top:14px}
@@ -152,3 +149,58 @@ button.danger.big{background:#c8442a;color:#fff;box-shadow:0 4px 0 #8f2c18}
 .expo{position:absolute;top:38%;left:50%;transform:translateX(-50%);background:var(--acc);color:#fff;border-radius:12px;padding:8px 14px;font-weight:800;box-shadow:0 3px 0 #a9481a}
 .cell[aria-disabled]{cursor:default}
 .tag2 .stars{color:#8a5200}
+
+/* v7 : arrivage du jour, carnet, courrier, pièces */
+#daily{display:flex;gap:12px;align-items:center;background:linear-gradient(135deg,#fff4dc,#ffe6b8);border:2px solid var(--gold);border-radius:20px;padding:10px;margin-bottom:12px;box-shadow:0 4px 0 #e0a92e55}
+#daily canvas{width:42%;max-width:180px;aspect-ratio:1;background:#f1e8d8;border-radius:14px}
+#daily .dInfo{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}
+#daily b{font-family:Fraunces,serif;font-size:19px;line-height:1.1}
+#daily s{opacity:.6;font-weight:600;margin-left:4px}
+.dTag{align-self:flex-start;background:var(--acc);color:#fff;font-weight:800;font-size:11px;letter-spacing:.04em;text-transform:uppercase;border-radius:20px;padding:3px 10px}
+.carnet{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fffdf8;border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin-bottom:12px;font:inherit;color:inherit;cursor:pointer}
+.carnet b{display:block;font-family:Fraunces,serif;font-size:16px}.carnet small{color:#6b7a72}
+.carnet>span:nth-child(2){flex:1}
+.cIco{width:40px;height:40px;border-radius:12px;background:#f3e1b8;display:grid;place-items:center;font-size:20px;color:#8a5a35}
+.pages{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:52vh;overflow:auto;text-align:left;margin:8px 0}
+.page{background:#fbf3df;border:1px solid #e8d7b0;border-radius:10px;padding:8px;font-size:12px;display:flex;flex-direction:column;gap:3px}
+.page b{font-family:Fraunces,serif;font-size:13px}
+.page.lockP{background:#f1ede5;border-style:dashed;color:#8b948f}
+.newF{display:inline-block;background:var(--gold);color:#3a2a05;font-weight:800;font-size:12px;border-radius:12px;padding:2px 8px;margin-left:4px}
+.streak{display:flex;gap:6px;justify-content:center;margin:8px 0}
+.streak span{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:#efe6d6;color:#9a9284}
+.streak span.on{background:var(--gold);color:#3a2a05;box-shadow:0 3px 0 #a77a18}
+.gainC{animation:coinPop .35s ease-in-out infinite alternate}
+#coins.gainC{color:var(--acc2)}#coins.lossC{color:var(--acc)}
+@keyframes coinPop{to{transform:scale(1.12)}}
+
+/* v7 : musée épuré, une collection à la fois */
+.musHead{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.musHead .sub{margin:2px 0 0}
+.musBtns{display:flex;gap:6px;margin-top:4px}
+.mbtn{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:7px 11px;font:800 14px Nunito,sans-serif;color:var(--ink);cursor:pointer;display:flex;align-items:center;gap:5px;box-shadow:none;width:auto}
+.mbtn.gold::before{content:"";width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3b0,#e0a92e 60%,#9a6a10)}
+.mbtn.gold:not(:disabled){background:#fff1cc;border-color:var(--gold)}
+.mbtn:disabled{opacity:.55}
+.mtabs{display:flex;gap:6px;overflow-x:auto;padding:10px 0 8px;scrollbar-width:none}
+.mtabs::-webkit-scrollbar{display:none}
+.mtab{flex:none;position:relative;border:0;background:#efe6d6;color:#6b6252;border-radius:20px;padding:7px 12px;font:700 13px Nunito,sans-serif;cursor:pointer;width:auto;box-shadow:none}
+.mtab small{opacity:.7;margin-left:2px}
+.mtab.on{background:var(--ink);color:#fff}
+.mtab.done small{color:#2f8f6b;opacity:1}.mtab.on.done small{color:#9fe0bf}
+.mtab .dot{position:absolute;top:3px;right:4px;width:8px;height:8px;border-radius:50%;background:var(--acc)}
+.cabinet{display:grid;grid-template-columns:1fr 1fr;gap:0;background:#7a5032;border-radius:16px;padding:8px;box-shadow:inset 0 2px 10px #0005}
+.cabinet .cell{width:auto;max-width:none;margin:0;border-radius:0;background:linear-gradient(#f7eedd,#eadcc0);border-bottom:10px solid #8a5a35;padding:10px 6px 6px;box-shadow:inset 0 8px 12px #0001}
+.cabinet .cell:nth-child(odd){border-right:4px solid #7a5032}
+.cabinet .cell:nth-last-child(1):nth-child(odd){grid-column:span 2;border-right:0}
+.cabinet .cell canvas{max-width:130px}
+.cabinet .tag2{background:none;box-shadow:none;color:#4a3410;font:700 13px Fraunces,serif;padding:0;margin:4px 0 2px}
+.cabinet .emptyS .tag2{color:#a89a80;font-family:Nunito,sans-serif}
+.cabinet .cell.emptyS canvas{opacity:.08}
+.musee-hint{display:none}
+#sets.mtabs{flex-direction:row;margin-bottom:4px}
+.mtab{min-height:36px}
+.musHead h2{font-size:22px;margin:0}
+#visitors{display:block;font-size:13px}
+#visitors b{color:var(--acc2);font-size:15px}
+.mbtn{min-height:38px}
+.cabinet .cell.emptyS .tag2{background:none;box-shadow:none}

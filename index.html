@@ -46,6 +46,7 @@
       <div id="v-brocante" class="view">
         <h2>Brocante</h2>
         <p class="sub">Les marchands changent leurs objets après chaque achat. Plus d'étoiles = plus de valeur.</p>
+        <div id="daily"></div>
         <div id="offers" class="cards"></div>
         <button id="reroll" class="ghost">Voir d'autres objets (10 pièces)</button>
       </div>
@@ -60,10 +61,9 @@
       </div>
       <!-- Musée -->
       <div id="v-musee" class="view">
-        <h2>Musée de Port-Marin</h2>
-        <p class="sub">Une étagère par collection. Touche un objet exposé pour lire son histoire.</p>
-        <div id="museumTop"><div id="visitors"></div><button id="collect" class="big small">Récolter</button></div>
-        <div id="sets"></div>
+        <div class="musHead"><div><h2>Musée de Port-Marin</h2><p id="visitors" class="sub"></p></div>
+          <div class="musBtns"><button id="carnet" class="mbtn" aria-label="Carnet des trouvailles">✎ <span id="carnetN"></span></button><button id="collect" class="mbtn gold" aria-label="Récolter les pourboires"></button></div></div>
+        <div id="sets" class="mtabs"></div>
         <div id="halls"></div>
       </div>
       <!-- Outils -->
