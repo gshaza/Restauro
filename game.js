@@ -10,22 +10,22 @@ const TOOLS = [
   { id: 'brush', name: 'Brosse', base: true, r: 30, eff: { dirt: .5, dust: .3 }, snd: [900, 1], col: '#c8a46a' },
   { id: 'foam', name: 'Mousse', base: true, r: 36, eff: {}, snd: [300, .5], col: '#ffffff', help: 'Mousse : étale-la sur la graisse, elle la dissout toute seule. Rince ensuite au spray.' },
   { id: 'spray', name: 'Spray d\'eau', base: true, r: 42, eff: { foam: .55, dirt: .12, dust: .3 }, snd: [3800, .7], col: '#5cc8ff', help: 'Spray : rince la mousse et la saleté dissoute.' },
-  { id: 'sander', name: 'Ponceuse', base: true, r: 24, eff: { rust: .2, dirt: .15 }, snd: [2600, 1.2], col: '#d9a740' },
+  { id: 'sander', name: 'Ponceuse', base: true, r: 24, eff: { rust: .2, dirt: .15 }, snd: [1100, .8], col: '#d9a740' },
   { id: 'paint', name: 'Pinceau', base: true, r: 20, eff: { chips: .32 }, snd: [500, .4], col: '#c33b2e' },
   { id: 'cloth', name: 'Chiffon', base: true, r: 38, eff: { tarnish: .13, dust: .2 }, snd: [1500, .5], col: '#e8e0d0' },
   { id: 'karcher', name: 'Karcher', base: false, lvl: 2, cost: 250, r: 54, eff: { dirt: 1, foam: 1, dust: .8, grease: .12 }, snd: [400, 1.5], col: '#f0c330' },
   { id: 'airbrush', name: 'Aérographe', base: false, lvl: 3, cost: 450, r: 44, eff: { chips: .7 }, snd: [3200, .6], col: '#5cc8ff' },
-  { id: 'orbital', name: 'Ponceuse orbitale', base: false, lvl: 4, cost: 650, r: 40, eff: { rust: .42, dirt: .3 }, snd: [1800, 1.4], col: '#ff8a3d' },
+  { id: 'orbital', name: 'Ponceuse orbitale', base: false, lvl: 4, cost: 650, r: 40, eff: { rust: .42, dirt: .3 }, snd: [900, .9], col: '#ff8a3d' },
   { id: 'polisher', name: 'Polisseuse', base: false, lvl: 5, cost: 900, r: 54, eff: { tarnish: .4 }, snd: [1100, 1], col: '#b0e0a0' },
 ];
 const SETS = [
   { name: 'Le port', ids: ['plaque', 'lantern', 'compass', 'bell', 'helmet'], bonus: 'Outils 15 % plus efficaces', key: 'tool' },
-  { name: 'La maison', ids: ['jug', 'teapot', 'iron', 'grinder', 'clock'], bonus: 'Visiteurs +30 %', key: 'visit' },
+  { name: 'La maison', ids: ['jug', 'teapot', 'iron', 'grinder', 'clock', 'can'], bonus: 'Visiteurs +30 %', key: 'visit' },
   { name: 'Petits trésors', ids: ['coin', 'watch', 'medal', 'tin'], bonus: 'XP +25 %', key: 'xp' },
-  { name: 'Enfance', ids: ['car', 'robot'], bonus: 'Ventes +15 %', key: 'sell' },
+  { name: 'Enfance', ids: ['car', 'robot', 'loco'], bonus: 'Ventes +15 %', key: 'sell' },
   { name: 'Son et image', ids: ['radio', 'phone', 'camera', 'microphone', 'gramophone'], bonus: 'Commandes +25 %', key: 'order' },
-  { name: 'Le grand large', ids: ['wheel', 'fresnel'], bonus: 'Pourboires x1,5', key: 'visit2' },
-  { name: 'Le salon des Morel', ids: ['sewing', 'accordion', 'tv'], bonus: 'XP +20 %', key: 'xp2' },
+  { name: 'Le grand large', ids: ['wheel', 'foghorn', 'fresnel'], bonus: 'Pourboires x1,5', key: 'visit2' },
+  { name: 'Le salon des Morel', ids: ['lamp', 'sewing', 'accordion', 'tv'], bonus: 'XP +20 %', key: 'xp2' },
   { name: 'Les années yé-yé', ids: ['typewriter', 'guitar', 'scooter', 'jukebox'], bonus: 'Ventes +15 %', key: 'sell2' },
 ];
 const CLIENTS = ['Mme Rose', 'M. Kervella', 'Le Musée de la Marine', 'Odette, antiquaire', 'Un collectionneur pressé', 'Le café du port', 'Mlle Le Bihan', 'M. Morel'];
@@ -121,6 +121,8 @@ function paintLayer(target, mask, r, fn) {
 }
 // ---------- finition : contour, volume et reflet sur chaque objet ----------
 const POL = {};
+let grainC = null;
+const GRAIN = () => { if (grainC) return grainC; grainC = mk(); const g = grainC.getContext('2d'), d = g.createImageData(S, S); let k = 12345; for (let i = 0; i < d.data.length; i += 4) { k = (k * 1103515245 + 12345) & 0x7fffffff; const v = (k >> 16) & 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } g.putImageData(d, 0, 0); return grainC; };
 function polished(o, back) {
   const key = o.id + (back ? ':b' : ':f'); if (POL[key]) return POL[key];
   const raw = mk(); (back ? o.back : o.draw)(raw.getContext('2d'));
@@ -136,6 +138,10 @@ function polished(o, back) {
   // liseré de lumière : le bord haut-gauche de la silhouette
   const rim = mk(), rx = rim.getContext('2d'); rx.drawImage(sil, 0, 0); rx.globalCompositeOperation = 'destination-out'; rx.drawImage(sil, 4, 4); rx.globalCompositeOperation = 'source-in'; rx.fillStyle = 'rgba(255,255,255,.45)'; rx.fillRect(0, 0, S, S);
   x.drawImage(rim, 0, 0);
+  // ombre de contact en bas (occlusion) et grain fin de la matière
+  const ao = mk(), ax = ao.getContext('2d'); ax.filter = 'blur(10px)'; ax.drawImage(sil, 0, -14); ax.filter = 'none'; ax.globalCompositeOperation = 'source-out'; ax.fillStyle = 'rgba(20,10,5,.28)'; ax.fillRect(0, 0, S, S);
+  x.drawImage(ao, 0, 0);
+  x.globalAlpha = .07; x.drawImage(GRAIN(), 0, 0); x.globalAlpha = 1;
   x.globalCompositeOperation = 'source-over';
   return (POL[key] = out);
 }
@@ -252,28 +258,35 @@ const snd = {
       this.nb = b; const s = ac.createBufferSource(); s.buffer = b; s.loop = true;
       this.f = ac.createBiquadFilter(); this.f.type = 'bandpass'; this.f.Q.value = 1.2;
       this.g = ac.createGain(); this.g.gain.value = 0;
-      s.connect(this.f).connect(this.g).connect(ac.destination); s.start();
+      // modulation d'amplitude (le « grain » régulier d'un patin de ponceuse)
+      this.am = ac.createGain(); this.am.gain.value = 1; this.lfo = ac.createOscillator(); this.lfo.frequency.value = 14; this.lfoG = ac.createGain(); this.lfoG.gain.value = 0; this.lfo.connect(this.lfoG).connect(this.am.gain); this.lfo.start();
+      this.f2 = ac.createBiquadFilter(); this.f2.type = 'lowpass'; this.f2.frequency.value = 6000;
+      s.connect(this.f).connect(this.f2).connect(this.am).connect(this.g).connect(ac.destination); s.start();
       // moteur des outils électriques : dent de scie filtrée
-      this.mo = ac.createOscillator(); this.mo.type = 'sawtooth'; this.mo.frequency.value = 100;
-      this.mf = ac.createBiquadFilter(); this.mf.type = 'lowpass'; this.mf.frequency.value = 700;
+      // moteur : bourdonnement doux (triangle + harmonique), filtré bas, sans dent de scie criarde
+      this.mo = ac.createOscillator(); this.mo.type = 'triangle'; this.mo.frequency.value = 100;
+      this.mo2 = ac.createOscillator(); this.mo2.type = 'sine'; this.mo2.frequency.value = 200;
+      this.mf = ac.createBiquadFilter(); this.mf.type = 'lowpass'; this.mf.frequency.value = 380; this.mf.Q.value = .5;
       this.mg = ac.createGain(); this.mg.gain.value = 0;
-      this.mo.connect(this.mf).connect(this.mg).connect(ac.destination); this.mo.start();
+      const m2g = ac.createGain(); m2g.gain.value = .35; this.mo2.connect(m2g).connect(this.mf);
+      this.mo.connect(this.mf).connect(this.mg).connect(ac.destination); this.mo.start(); this.mo2.start();
     } catch (e) {}
   },
   set(v, hz) { if (!this.ac) return; if (st.opt?.sound === false) v = 0; const t = this.ac.currentTime; this.g.gain.setTargetAtTime(v, t, .04); this.f.frequency.setTargetAtTime(hz, t, .05); if (!v) this.mg.gain.setTargetAtTime(0, t, .06); },
   // un son par outil : type de filtre, moteur, bulles, grincement
   VOICE: {
     blower: { ft: 'lowpass', q: .7 }, brush: { ft: 'bandpass', q: 1.4, wob: 14 }, foam: { ft: 'lowpass', q: .7, pops: .5 },
-    spray: { ft: 'highpass', q: .7 }, sander: { ft: 'bandpass', q: 2, motor: 118 }, paint: { ft: 'lowpass', q: .8 },
+    spray: { ft: 'highpass', q: .7 }, sander: { ft: 'bandpass', q: .7, motor: 92, am: 16, lp: 1800 }, paint: { ft: 'lowpass', q: .8 },
     cloth: { ft: 'bandpass', q: 3, squeak: .06 }, karcher: { ft: 'highpass', q: .8, motor: 62 }, airbrush: { ft: 'highpass', q: .7 },
-    orbital: { ft: 'bandpass', q: 1.6, motor: 170 }, polisher: { ft: 'lowpass', q: 1, motor: 88 },
+    orbital: { ft: 'bandpass', q: .6, motor: 120, am: 22, lp: 1500 }, polisher: { ft: 'lowpass', q: .7, motor: 70, am: 6, lp: 900 },
   },
   tool(id, v, hz, active) {
     if (!this.ac) return; const vc = this.VOICE[id] || {}, t = this.ac.currentTime, off = st.opt?.sound === false;
     if (this.f.type !== vc.ft) this.f.type = vc.ft || 'bandpass'; this.f.Q.value = vc.q || 1.2;
+    this.f2.frequency.setTargetAtTime(vc.lp || 6000, t, .05); this.lfo.frequency.setTargetAtTime(vc.am || 14, t, .05); this.lfoG.gain.setTargetAtTime(vc.am ? .45 : 0, t, .05);
     if (vc.wob) v *= .7 + .3 * Math.sin(t * vc.wob * 6.28);
     this.set(v, hz);
-    if (vc.motor && !off) { this.mo.frequency.setTargetAtTime(vc.motor * (active ? .92 : 1) + Math.random() * 3, t, .08); this.mg.gain.setTargetAtTime(active ? .07 : .045, t, .05); } else this.mg.gain.setTargetAtTime(0, t, .06);
+    if (vc.motor && !off) { const mf = vc.motor * (active ? .94 : 1) + Math.random() * 1.5; this.mo.frequency.setTargetAtTime(mf, t, .12); this.mo2.frequency.setTargetAtTime(mf * 2.01, t, .12); this.mg.gain.setTargetAtTime(active ? .11 : .07, t, .08); } else this.mg.gain.setTargetAtTime(0, t, .06);
     if (off || !active) return;
     if (vc.pops && Math.random() < vc.pops) this.blip(500 + Math.random() * 1100, .025, 'sine', .05);
     if (vc.squeak && Math.random() < vc.squeak) this.blip(1800 + Math.random() * 900, .09, 'triangle', .025, 1.3);
@@ -731,7 +744,16 @@ function measure() {
     for (const k of LAYERS) if (k !== 'chips') cover += sd.L[k].getContext('2d').getImageData(x, y, 1, 1).data[3];
     if (cover < 30) { sd.find.found = true; foundFx(sd); }
   });
-  const sl = sideLeft[inst.cur];
+  const sl = sideLeft[inst.cur], sd0 = inst.sides[inst.cur];
+  sd0.doneK = sd0.doneK || {};
+  LAYERS.forEach((k, i) => {
+    const was = sd0.doneK[k], now = (sl[k] || 0) <= .03 && byId(st.job.id).layers[k] && (st.job.init?.[inst.cur]?.[k] || 0) > .03;
+    if (now && !was && sd0.doneK.ready) layerDoneFx(sd0, k, i);
+    sd0.doneK[k] = now;
+  });
+  sd0.doneK.ready = true;
+  { const tot = LAYERS.reduce((a, k) => a + (st.job.init?.[inst.cur]?.[k] || 0), 0), cur = LAYERS.reduce((a, k) => a + (sl[k] || 0), 0), step = tot ? Math.floor((1 - cur / tot) * 10) : 0;
+    if (sd0.step != null && step > sd0.step && step < 10) snd.blip(523 * Math.pow(2, step / 12 * 2), .18, 'sine', .05, 1); sd0.step = step; }
   if ((sl.grease || 0) > .03 && !st.seen.tutGrease) { st.seen.tutGrease = 1; tip('De la graisse ! Étale la mousse, laisse-la agir, puis rince au spray.'); }
   const sig = inst.cur + ':' + [...LAYERS, 'foam'].map(k => (sl[k] || 0) <= .03 ? 1 : Math.round(sl[k] * 20)).join() + sideDone(1 - inst.cur);
   if (sig !== lastChips) {
@@ -739,6 +761,12 @@ function measure() {
     lastChips = sig + (sideDone(inst.cur) ? 'done' + inst.cur : ''); renderToolbar();
   }
   if (!finishing && sideDone(0) && sideDone(1)) finish();
+}
+function layerDoneFx(sd, k, i) {
+  snd.notes([659 * Math.pow(2, i / 12 * 2), 988 * Math.pow(2, i / 12 * 2)], 'triangle', .1); buzz(15);
+  parts.push({ x: 256, y: 230, vx: 0, vy: -50, l: 1.6, g: 0, txt: LNAME[k] + ' ✓', c: '#fff6dc' });
+  if (!sd.md) sd.md = sd.mask.getContext('2d').getImageData(0, 0, S, S).data;
+  for (let n = 0, tries = 0; n < 26 && tries < 400; tries++) { const x = Math.random() * S | 0, y = Math.random() * S | 0; if (sd.md[(y * S + x) * 4 + 3] > 200) { n++; parts.push({ x, y, vx: 0, vy: -6, l: .5 + Math.random() * .5, r: 6 + Math.random() * 10, c: '#fff', g: 0, star: true }); } }
 }
 function foundFx(sd) {
   const o = byId(st.job.id);
@@ -873,6 +901,7 @@ function scrub(x0, y0, x1, y1) {
     for (const k of LAYERS.slice().reverse()) if (t.eff[k] && (sl[k] || 0) > 0) { const h = erase(sd.L[k], x0, y0, x1, y1, R, Math.min(1, t.eff[k] * mult)); if (h && !topHit) topHit = k; hit += h; }
   }
   const water = tool === 'spray' || tool === 'karcher';
+  if (hit && topHit !== 'foam' && Math.random() < .14) parts.push({ x: x1 + (Math.random() - .5) * R * 1.4, y: y1 + (Math.random() - .5) * R * 1.4, vx: 0, vy: -10, l: .7, r: 7 + Math.random() * 6, c: '#fff', g: 0, star: true });
   if (hit && Math.random() < .9) {
     const n = Math.min(water ? 10 : 6, 1 + hit);
     for (let i = 0; i < n; i++) {
@@ -908,7 +937,7 @@ cv.addEventListener('pointermove', e => {
   const q = toLocal(e.clientX, e.clientY), hit = scrub(...down, ...q), sp = Math.hypot(q[0] - down[0], q[1] - down[1]);
   if (sp > .5) lastMove = performance.now();
   const t = TOOLS.find(x => x.id === tool);
-  snd.tool(tool, hit ? Math.min(.25, (.05 + sp / 200) * t.snd[1]) : (['spray', 'blower', 'airbrush', 'karcher'].includes(tool) ? .05 : .015), t.snd[0] + sp * 8, hit);
+  snd.tool(tool, hit ? Math.min(.25, (.05 + sp / 200) * t.snd[1]) : (['spray', 'blower', 'airbrush', 'karcher'].includes(tool) ? .05 : .015), t.snd[0] + sp * (snd.VOICE[tool]?.motor ? 2 : 8), hit);
   if (hit && Math.random() < .12) buzz(8);
   down = q;
   const now = performance.now(); if (now - lastMeasure > 220) { lastMeasure = now; measure(); }
@@ -951,8 +980,10 @@ function frame(now) {
       if (shine > 1.6) shine = -1;
     }
     for (const p of parts) {
-      p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.l -= dt * (p.spark ? 2.5 : p.conf ? .9 : 1.4); ctx.globalAlpha = Math.max(0, Math.min(1, p.l));
-      if (p.conf) { p.vx *= .985; p.a += p.va * dt; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.scale(1, Math.abs(Math.sin(p.a * 1.7)) + .2); ctx.fillStyle = p.c; ctx.fillRect(-p.r, -p.r * .6, p.r * 2, p.r * 1.2); ctx.restore(); }
+      p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.l -= dt * (p.spark ? 2.5 : p.conf ? .9 : p.txt ? .7 : 1.4); ctx.globalAlpha = Math.max(0, Math.min(1, p.l));
+      if (p.star) { const k = Math.sin(Math.min(1, p.l / .7) * Math.PI) * p.r; ctx.fillStyle = p.c; ctx.beginPath(); ctx.moveTo(p.x, p.y - k); ctx.quadraticCurveTo(p.x, p.y, p.x + k, p.y); ctx.quadraticCurveTo(p.x, p.y, p.x, p.y + k); ctx.quadraticCurveTo(p.x, p.y, p.x - k, p.y); ctx.quadraticCurveTo(p.x, p.y, p.x, p.y - k); ctx.fill(); }
+      else if (p.txt) { ctx.save(); ctx.globalAlpha = Math.min(1, p.l * 1.5); ctx.translate(p.x, p.y); ctx.scale(1 / vw.z, 1 / vw.z); ctx.font = '800 34px Nunito, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 7; ctx.strokeStyle = '#2b3a34'; ctx.strokeText(p.txt, 0, 0); ctx.fillStyle = p.c; ctx.fillText(p.txt, 0, 0); ctx.restore(); }
+      else if (p.conf) { p.vx *= .985; p.a += p.va * dt; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.scale(1, Math.abs(Math.sin(p.a * 1.7)) + .2); ctx.fillStyle = p.c; ctx.fillRect(-p.r, -p.r * .6, p.r * 2, p.r * 1.2); ctx.restore(); }
       else if (p.ring) { ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (1.6 - p.l), 0, 7); ctx.stroke(); }
       else if (p.puff) { ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (2 - p.l * .6), 0, 7); ctx.fill(); }
       else { ctx.fillStyle = p.c; if (p.spark) ctx.fillRect(p.x, p.y, p.r * 2.5, p.r); else { ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); } }

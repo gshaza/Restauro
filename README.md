@@ -12,7 +12,7 @@ Le jeu tourne dans un navigateur, sans installation : ouvre `index.html` (ou ser
 - **11 outils** : soufflette, brosse, mousse, spray d'eau, ponceuse, pinceau et chiffon, plus 4 outils pro à débloquer (karcher, aérographe, ponceuse orbitale, polisseuse), chacun améliorable sur 3 niveaux.
 - **Brocante** : on achète des objets de 1 à 3 étoiles.
 - **Commandes** : des clients du village paient mieux que le marché.
-- **Musée** : une étagère par collection (9 collections, 30 objets) qu'on fait défiler, des bonus permanents et des visiteurs qui laissent des pourboires.
+- **Musée** : une étagère par collection (9 collections, 34 objets) qu'on fait défiler, des bonus permanents et des visiteurs qui laissent des pourboires.
 - **Réglages** : son, vibrations, recommencer la partie.
 - **Progression** : le niveau d'atelier débloque les objets rares et les outils pro. La sauvegarde est automatique (localStorage).
 
@@ -22,7 +22,7 @@ Le jeu tourne dans un navigateur, sans installation : ouvre `index.html` (ou ser
 |---|---|
 | `index.html` | Écrans (menu, atelier, brocante, commandes, musée, outils) |
 | `style.css` | Thème clair |
-| `objects.js` | Les 30 objets dessinés en canvas (recto et verso), leurs histoires, trouvailles et saletés |
+| `objects.js` | Les 34 objets dessinés en canvas (recto et verso), leurs histoires, trouvailles et saletés |
 | `game.js` | Boucle de jeu : génération des saletés, outils, économie, musée, sauvegarde |
 
 Tout est en JavaScript sans dépendance ni étape de build.
@@ -45,3 +45,9 @@ Sons enregistrés par outil et musique douce, 20 objets puis plus, des lieux du 
 - Interface plus soignée (barre du haut, cartes, transitions, fenêtres).
 - Brocante : jamais deux fois le même objet, priorité aux objets jamais restaurés.
 - 6 objets : boîte à biscuits, barre de bateau, machine à coudre, accordéon, téléviseur, lentille de phare ; 2 collections.
+
+## Nouveautés v9
+- Objets redessinés : pièce de 5 francs (voilier en relief, légende en arc), théière, cloche, voiture, robot ; grain de matière et ombre de contact sur tous.
+- Nettoyage plus satisfaisant : éclats, étiquette « Rouille ✓ » à chaque saleté terminée, notes montantes par palier de propreté.
+- Ponceuses et outils électriques : moteur doux, grain modulé, plus grave.
+- 4 objets : arrosoir, lampe de bureau, locomotive, corne de brume.

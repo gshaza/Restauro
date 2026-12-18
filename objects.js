@@ -18,45 +18,109 @@
     c.fillStyle = '#9aa3ab'; for (const [x, y] of [[70, 152], [442, 152], [70, 360], [442, 360]]) circle(c, x, y, 7);
   }
   function teapot(c) {
-    const cu = (y0, y1) => met(c, 130, y0, 390, y1, COPPER);
+    const cu = (x0, y0, x1, y1) => met(c, x0, y0, x1, y1, COPPER);
     c.lineCap = 'round';
-    c.strokeStyle = cu(180, 400); c.lineWidth = 26; c.beginPath(); c.moveTo(372, 240); c.bezierCurveTo(450, 230, 450, 350, 360, 345); c.stroke();
-    c.fillStyle = cu(200, 420); c.beginPath(); c.moveTo(150, 300); c.quadraticCurveTo(95, 270, 70, 205); c.lineTo(92, 198); c.quadraticCurveTo(125, 255, 175, 262); c.fill();
-    c.fillStyle = cu(170, 430); c.beginPath(); c.ellipse(256, 300, 132, 110, 0, 0, 7); c.fill();
-    c.fillStyle = '#7a3518'; c.beginPath(); c.ellipse(256, 402, 90, 14, 0, 0, 7); c.fill();
-    c.fillStyle = cu(160, 230); c.beginPath(); c.ellipse(256, 196, 82, 22, 0, 0, 7); c.fill();
-    c.fillStyle = cu(130, 190); c.beginPath(); c.ellipse(256, 180, 60, 26, 0, Math.PI, 0); c.fill();
-    c.fillStyle = '#3a2a22'; circle(c, 256, 146, 16);
-    c.fillStyle = '#ffffff70'; c.beginPath(); c.ellipse(195, 262, 22, 46, -.5, 0, 7); c.fill();
-    c.strokeStyle = '#7a3518'; c.lineWidth = 4; c.beginPath(); c.ellipse(256, 300, 110, 86, 0, .3, 2.8); c.stroke();
+    // anse en bois avec attaches cuivre
+    c.strokeStyle = cu(360, 220, 440, 360); c.lineWidth = 12; c.beginPath(); c.moveTo(366, 236); c.lineTo(392, 232); c.moveTo(362, 340); c.lineTo(384, 344); c.stroke();
+    c.strokeStyle = '#3a2214'; c.lineWidth = 26; c.beginPath(); c.moveTo(390, 232); c.bezierCurveTo(458, 228, 460, 346, 384, 344); c.stroke();
+    c.strokeStyle = '#6a4228'; c.lineWidth = 8; c.beginPath(); c.moveTo(396, 238); c.bezierCurveTo(446, 238, 448, 300, 436, 312); c.stroke();
+    // bec effilé
+    c.fillStyle = cu(60, 190, 180, 320); c.beginPath(); c.moveTo(160, 330); c.bezierCurveTo(118, 318, 92, 262, 62, 206); c.quadraticCurveTo(64, 196, 80, 196); c.bezierCurveTo(112, 240, 138, 262, 180, 270); c.closePath(); c.fill(); c.strokeStyle = 'rgba(90,40,16,.6)'; c.lineWidth = 2; c.stroke();
+    c.fillStyle = '#5a2410'; c.beginPath(); c.ellipse(71, 201, 10, 5, -.6, 0, 7); c.fill();
+    // corps renflé
+    const bg = c.createRadialGradient(205, 250, 10, 256, 300, 150); bg.addColorStop(0, '#ffcfa0'); bg.addColorStop(.25, '#e88a4c'); bg.addColorStop(.7, '#b8582a'); bg.addColorStop(1, '#6a2a10');
+    c.fillStyle = bg; c.beginPath(); c.moveTo(150, 360); c.bezierCurveTo(100, 310, 120, 210, 190, 200); c.lineTo(322, 200); c.bezierCurveTo(392, 210, 412, 310, 362, 360); c.quadraticCurveTo(256, 392, 150, 360); c.fill(); c.strokeStyle = 'rgba(90,40,16,.6)'; c.lineWidth = 2; c.stroke();
+    // reflets de la pièce, ceinture martelée
+    c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.ellipse(186, 262, 16, 42, -.35, 0, 7); c.fill(); c.fillStyle = 'rgba(255,255,255,.25)'; c.beginPath(); c.ellipse(330, 270, 8, 30, .3, 0, 7); c.fill();
+    for (let i = 0; i < 46; i++) { const a = i * 2.4, r = 30 + (i * 37) % 95, x = 256 + Math.cos(a) * r, y = 286 + Math.sin(a) * r * .6; c.fillStyle = 'rgba(90,40,16,.08)'; circle(c, x + 1.5, y + 1.5, 5); c.fillStyle = 'rgba(255,220,180,.12)'; circle(c, x - 1, y - 1, 4); }
+    c.strokeStyle = cu(130, 0, 390, 0); c.lineWidth = 10; c.beginPath(); c.moveTo(118, 300); c.quadraticCurveTo(256, 330, 394, 300); c.stroke();
+    // pied
+    c.fillStyle = cu(170, 360, 340, 400); c.beginPath(); c.moveTo(166, 366); c.lineTo(346, 366); c.lineTo(336, 392); c.lineTo(176, 392); c.closePath(); c.fill();
+    c.fillStyle = '#6a2a10'; c.beginPath(); c.ellipse(256, 392, 82, 8, 0, 0, 7); c.fill();
+    // couvercle
+    c.fillStyle = cu(170, 180, 340, 210); c.beginPath(); c.ellipse(256, 202, 74, 16, 0, 0, 7); c.fill();
+    const lgd = c.createRadialGradient(236, 160, 4, 256, 180, 70); lgd.addColorStop(0, '#ffd4a8'); lgd.addColorStop(1, '#a84c22');
+    c.fillStyle = lgd; c.beginPath(); c.moveTo(196, 200); c.quadraticCurveTo(200, 160, 256, 154); c.quadraticCurveTo(312, 160, 316, 200); c.closePath(); c.fill();
+    // bouton en bois
+    c.fillStyle = cu(240, 140, 272, 156); c.fillRect(246, 140, 20, 16);
+    const kg = c.createRadialGradient(250, 124, 2, 256, 130, 20); kg.addColorStop(0, '#8a5a3a'); kg.addColorStop(1, '#2a160a'); c.fillStyle = kg; c.beginPath(); c.ellipse(256, 130, 20, 15, 0, 0, 7); c.fill();
   }
   function car(c, b) {
-    c.fillStyle = met(c, 0, 180, 0, 360, ['#ff6a55', '#d92c22', '#8e1612']); c.beginPath();
-    c.moveTo(60, 330); c.lineTo(60, 280); c.quadraticCurveTo(62, 255, 110, 250); c.lineTo(165, 245); c.quadraticCurveTo(200, 180, 250, 176); c.lineTo(330, 176); c.quadraticCurveTo(370, 180, 395, 240); c.lineTo(430, 248); c.quadraticCurveTo(460, 255, 458, 290); c.lineTo(456, 330); c.closePath(); c.fill();
-    c.fillStyle = '#bfe3f2'; c.beginPath(); c.moveTo(190, 246); c.quadraticCurveTo(215, 196, 250, 194); c.lineTo(280, 194); c.lineTo(280, 246); c.fill();
-    c.beginPath(); c.moveTo(296, 194); c.lineTo(328, 194); c.quadraticCurveTo(358, 198, 375, 246); c.lineTo(296, 246); c.fill();
-    c.fillStyle = '#ffffff90'; c.beginPath(); c.moveTo(210, 240); c.lineTo(240, 200); c.lineTo(252, 200); c.lineTo(222, 240); c.fill();
-    const ch = met(c, 0, 318, 0, 342, CHROME);
-    c.fillStyle = ch; c.beginPath(); c.roundRect(46, 318, 84, 22, 8); c.roundRect(388, 318, 82, 22, 8); c.fill();
-    c.fillStyle = '#ffe58a'; circle(c, 446, 272, 12);
-    for (const x of [140, 380]) { c.fillStyle = '#1d1d22'; circle(c, x, 334, 44); c.fillStyle = ch; circle(c, x, 334, 22); c.fillStyle = '#5c666e'; circle(c, x, 334, 6); }
-    if (!b) { c.fillStyle = '#fff'; c.font = '800 28px Nunito'; c.textAlign = 'center'; c.fillText('7', 300, 300); }
-    c.strokeStyle = '#fff'; c.lineWidth = 4; c.beginPath(); c.arc(300, 290, 24, 0, 7); c.stroke();
+    const red = met(c, 0, 170, 0, 345, ['#ff8a72', '#e0382a', '#b01e16', '#6e0e0a']);
+    const ch = (y0, y1) => met(c, 0, y0, 0, y1, CHROME);
+    // ombre de caisse
+    // carrosserie : ailes arrondies, capot long
+    c.fillStyle = red; c.beginPath();
+    c.moveTo(58, 334); c.lineTo(56, 290); c.quadraticCurveTo(58, 258, 102, 252); c.lineTo(168, 246); c.bezierCurveTo(192, 196, 220, 178, 258, 176); c.lineTo(322, 176); c.bezierCurveTo(352, 178, 376, 204, 392, 244); c.lineTo(436, 252); c.quadraticCurveTo(466, 260, 464, 296); c.lineTo(462, 334);
+    c.lineTo(430, 334); c.arc(384, 334, 50, 0, Math.PI, true); c.lineTo(186, 334); c.arc(140, 334, 50, 0, Math.PI, true); c.closePath(); c.fill(); c.strokeStyle = 'rgba(60,8,4,.6)'; c.lineWidth = 2.5; c.stroke();
+    // passages de roue ombrés
+    c.fillStyle = '#3a0806'; for (const x of [140, 384]) { c.beginPath(); c.arc(x, 334, 50, Math.PI, 0); c.lineTo(x + 44, 334); c.arc(x, 334, 44, 0, Math.PI, true); c.fill(); }
+    // vitres avec montants chromés
+    c.fillStyle = met(c, 0, 190, 0, 246, ['#e6f6ff', '#9ccbe0', '#6aa2bc']);
+    c.beginPath(); c.moveTo(192, 246); c.bezierCurveTo(212, 204, 232, 194, 256, 192); c.lineTo(282, 192); c.lineTo(282, 246); c.closePath(); c.fill();
+    c.beginPath(); c.moveTo(298, 192); c.lineTo(322, 192); c.bezierCurveTo(346, 196, 362, 214, 374, 246); c.lineTo(298, 246); c.closePath(); c.fill();
+    c.strokeStyle = ch(190, 250); c.lineWidth = 5; c.beginPath(); c.moveTo(190, 248); c.bezierCurveTo(210, 202, 232, 190, 256, 189); c.lineTo(322, 189); c.bezierCurveTo(348, 193, 364, 212, 377, 248); c.closePath(); c.moveTo(290, 190); c.lineTo(290, 248); c.stroke();
+    // petit pilote en tôle
+    c.fillStyle = '#2b3a34'; c.beginPath(); c.arc(330, 226, 13, Math.PI, 0); c.lineTo(343, 246); c.lineTo(317, 246); c.fill(); c.fillStyle = '#f2c9a0'; circle(c, 330, 222, 8); c.fillStyle = '#c8301e'; c.beginPath(); c.arc(330, 218, 9, Math.PI, 0); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.6)'; c.beginPath(); c.moveTo(212, 240); c.lineTo(238, 202); c.lineTo(250, 202); c.lineTo(224, 240); c.fill();
+    // joints de tôle, portière, poignée, filet blanc
+    c.strokeStyle = 'rgba(70,10,6,.55)'; c.lineWidth = 2; c.beginPath(); c.moveTo(196, 252); c.lineTo(196, 322); c.moveTo(290, 252); c.lineTo(290, 322); c.moveTo(392, 250); c.quadraticCurveTo(400, 276, 398, 300); c.stroke();
+    c.fillStyle = ch(266, 272); c.beginPath(); c.roundRect(258, 264, 22, 6, 3); c.fill();
+    c.strokeStyle = '#fff3e0'; c.lineWidth = 4; c.beginPath(); c.moveTo(70, 292); c.lineTo(452, 292); c.stroke();
+    // phares, feux, pare-chocs
+    c.fillStyle = ch(254, 290); circle(c, 446, 270, 15); const hg = c.createRadialGradient(443, 266, 2, 446, 270, 12); hg.addColorStop(0, '#fffbe0'); hg.addColorStop(1, '#f0c84a'); c.fillStyle = hg; circle(c, 446, 270, 11);
+    c.fillStyle = '#ff5a3a'; c.beginPath(); c.roundRect(58, 266, 10, 18, 3); c.fill();
+    c.fillStyle = ch(320, 344); c.beginPath(); c.roundRect(36, 322, 90, 20, 9); c.fill(); c.beginPath(); c.roundRect(398, 322, 82, 20, 9); c.fill();
+    c.fillStyle = ch(244, 256); c.fillRect(176, 244, 4, 10);
+    // roues : pneu, flanc blanc, enjoliveur embouti
+    for (const x of [140, 384]) {
+      c.fillStyle = '#1a1a1e'; circle(c, x, 334, 40); c.fillStyle = '#f2eee6'; circle(c, x, 334, 27);
+      c.fillStyle = met(c, x - 20, 314, x + 20, 354, CHROME); circle(c, x, 334, 20); c.fillStyle = 'rgba(0,0,0,.3)'; for (let i = 0; i < 6; i++) { const a = i * 1.047; circle(c, x + Math.cos(a) * 12, 334 + Math.sin(a) * 12, 2.5); } c.fillStyle = '#c8301e'; circle(c, x, 334, 6);
+      c.strokeStyle = 'rgba(255,255,255,.18)'; c.lineWidth = 3; c.beginPath(); c.arc(x, 334, 36, 3.6, 4.6); c.stroke();
+    }
+    // numéro de course
+    if (!b) { c.fillStyle = '#fff3e0'; circle(c, 240, 290, 26); c.strokeStyle = '#2b3a34'; c.lineWidth = 3; c.beginPath(); c.arc(240, 290, 26, 0, 7); c.stroke(); c.fillStyle = '#2b3a34'; c.font = '800 30px Fraunces, serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('7', 240, 292); c.textBaseline = 'alphabetic'; }
+    c.fillStyle = 'rgba(255,255,255,.35)'; c.beginPath(); c.ellipse(140, 262, 40, 4, -.05, 0, 7); c.fill();
   }
   function robot(c) {
-    const tin = met(c, 150, 0, 370, 0, ['#9fe0d6', '#3fa596', '#1d6b62', '#6cc7b9']);
-    c.fillStyle = '#c33b2e'; c.fillRect(250, 50, 12, 50); circle(c, 256, 48, 14);
-    c.fillStyle = tin; c.beginPath(); c.roundRect(176, 96, 160, 120, 22); c.fill();
-    c.fillStyle = '#ffe58a'; circle(c, 222, 150, 22); circle(c, 290, 150, 22);
-    c.fillStyle = '#3a2a22'; circle(c, 222, 150, 9); circle(c, 290, 150, 9);
-    c.fillStyle = met(c, 0, 186, 0, 204, CHROME); c.beginPath(); c.roundRect(210, 186, 92, 16, 5); c.fill();
-    c.fillStyle = '#1d1d22'; for (let i = 0; i < 6; i++) c.fillRect(220 + i * 14, 188, 3, 12);
-    c.fillStyle = tin; c.beginPath(); c.roundRect(150, 226, 212, 160, 20); c.fill();
-    c.fillStyle = '#f2e6c8'; c.beginPath(); c.roundRect(196, 256, 120, 70, 10); c.fill();
-    c.fillStyle = '#c33b2e'; circle(c, 222, 290, 14); c.fillStyle = '#2f6fd0'; circle(c, 256, 290, 14); c.fillStyle = '#ffb000'; circle(c, 290, 290, 14);
-    c.fillStyle = met(c, 0, 0, 0, 400, CHROME); c.beginPath(); c.roundRect(104, 236, 40, 120, 18); c.roundRect(368, 236, 40, 120, 18); c.fill();
-    c.fillStyle = '#c33b2e'; c.beginPath(); c.roundRect(176, 392, 60, 70, 10); c.roundRect(276, 392, 60, 70, 10); c.fill();
-    c.fillStyle = '#ffffff50'; c.beginPath(); c.roundRect(164, 236, 22, 130, 10); c.fill();
+    const tin = met(c, 150, 0, 370, 0, ['#b8f0e6', '#52b8a8', '#2a8070', '#1a5a50', '#6cc7b9']);
+    const ch = (x0, x1) => met(c, x0, 0, x1, 0, CHROME);
+    const rivets = (pts) => pts.forEach(([x, y]) => { c.fillStyle = 'rgba(0,0,0,.35)'; circle(c, x + 1, y + 1, 4); c.fillStyle = ch(x - 4, x + 4); circle(c, x, y, 4); });
+    // antenne à ressort
+    c.strokeStyle = ch(246, 266); c.lineWidth = 4; c.beginPath(); for (let y = 100; y > 56; y -= 6) { c.lineTo(250, y); c.lineTo(262, y - 3); } c.stroke();
+    const bg = c.createRadialGradient(252, 44, 2, 256, 48, 16); bg.addColorStop(0, '#ffb0a0'); bg.addColorStop(1, '#a81e12'); c.fillStyle = bg; circle(c, 256, 48, 14);
+    // tête
+    c.fillStyle = tin; c.beginPath(); c.roundRect(172, 96, 168, 124, 26); c.fill(); c.strokeStyle = 'rgba(10,40,36,.6)'; c.lineWidth = 2; c.stroke();
+    c.fillStyle = ch(150, 176); c.beginPath(); c.roundRect(152, 130, 22, 50, 8); c.fill(); c.fillStyle = ch(338, 362); c.beginPath(); c.roundRect(338, 130, 22, 50, 8); c.fill();
+    c.fillStyle = '#1a3a36'; for (const y of [140, 152, 164]) { c.fillRect(156, y, 14, 3); c.fillRect(342, y, 14, 3); }
+    // yeux à hublot
+    for (const x of [218, 294]) { c.fillStyle = ch(x - 26, x + 26); circle(c, x, 150, 26); const eg = c.createRadialGradient(x - 6, 144, 2, x, 150, 20); eg.addColorStop(0, '#fff8c8'); eg.addColorStop(.6, '#ffd24a'); eg.addColorStop(1, '#d08a10'); c.fillStyle = eg; circle(c, x, 150, 19); c.fillStyle = '#2a1a10'; circle(c, x, 152, 8); c.fillStyle = '#fff'; circle(c, x - 6, 143, 4); }
+    // bouche grille
+    c.fillStyle = ch(208, 304); c.beginPath(); c.roundRect(206, 186, 100, 20, 6); c.fill(); c.fillStyle = '#1a1a1e'; for (let i = 0; i < 7; i++) c.fillRect(214 + i * 13, 189, 4, 14);
+    rivets([[186, 110], [326, 110], [186, 206], [326, 206]]);
+    // cou
+    c.fillStyle = ch(226, 286); c.fillRect(228, 218, 56, 12); c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(228, 222, 56, 2);
+    // corps
+    c.fillStyle = tin; c.beginPath(); c.roundRect(148, 228, 216, 164, 22); c.fill(); c.strokeStyle = 'rgba(10,40,36,.6)'; c.lineWidth = 2; c.stroke();
+    c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 3; c.beginPath(); c.moveTo(160, 380); c.lineTo(160, 248); c.quadraticCurveTo(162, 238, 174, 238); c.lineTo(340, 238); c.stroke();
+    // tableau de bord lithographié
+    c.fillStyle = '#f2e6c8'; c.beginPath(); c.roundRect(186, 252, 140, 86, 12); c.fill(); c.strokeStyle = '#a89870'; c.lineWidth = 2; c.stroke();
+    c.fillStyle = '#fff'; circle(c, 222, 290, 22); c.strokeStyle = '#2b2b30'; c.lineWidth = 2; c.beginPath(); c.arc(222, 290, 22, 0, 7); c.stroke();
+    for (let i = 0; i < 9; i++) { const a = Math.PI * (.8 + i * .175); c.beginPath(); c.moveTo(222 + Math.cos(a) * 16, 290 + Math.sin(a) * 16); c.lineTo(222 + Math.cos(a) * 20, 290 + Math.sin(a) * 20); c.stroke(); }
+    c.strokeStyle = '#c33b2e'; c.lineWidth = 3; c.beginPath(); c.moveTo(222, 290); c.lineTo(236, 278); c.stroke();
+    for (const [x, col] of [[270, '#c33b2e'], [296, '#2f6fd0'], [270, '#ffb000'], [296, '#2f8f6b']].map((v, i) => [v[0], v[1], i])) {}
+    [[270, 276, '#c33b2e'], [298, 276, '#2f6fd0'], [270, 304, '#ffb000'], [298, 304, '#2f8f6b']].forEach(([x, y, col]) => { c.fillStyle = 'rgba(0,0,0,.3)'; circle(c, x + 1, y + 2, 9); c.fillStyle = col; circle(c, x, y, 9); c.fillStyle = 'rgba(255,255,255,.6)'; circle(c, x - 3, y - 3, 3); });
+    c.fillStyle = '#2b2b30'; for (let i = 0; i < 5; i++) c.fillRect(200 + i * 22, 324, 14, 4);
+    rivets([[164, 244], [348, 244], [164, 376], [348, 376]]);
+    // bras articulés et pinces
+    for (const [x, s] of [[118, -1], [394, 1]]) {
+      c.fillStyle = ch(x - 18, x + 18); circle(c, x, 252, 20);
+      c.fillStyle = ch(x - 14, x + 14); c.beginPath(); c.roundRect(x - 13, 254, 26, 84, 10); c.fill(); c.fillStyle = 'rgba(0,0,0,.25)'; for (let y = 270; y < 330; y += 12) c.fillRect(x - 13, y, 26, 2);
+      c.strokeStyle = ch(x - 20, x + 20); c.lineWidth = 9; c.lineCap = 'round'; c.beginPath(); c.moveTo(x - 10, 340); c.quadraticCurveTo(x - 20, 362, x - 6, 372); c.moveTo(x + 10, 340); c.quadraticCurveTo(x + 20, 362, x + 6, 372); c.stroke();
+    }
+    // jambes et pieds rouges
+    c.fillStyle = ch(190, 320); c.fillRect(196, 390, 30, 16); c.fillRect(286, 390, 30, 16);
+    for (const x of [174, 270]) { c.fillStyle = met(c, x, 0, x + 68, 0, ['#ff8a72', '#c8301e', '#7a1008']); c.beginPath(); c.roundRect(x, 404, 68, 58, 12); c.fill(); c.strokeStyle = 'rgba(60,8,4,.55)'; c.lineWidth = 2; c.stroke(); c.fillStyle = 'rgba(255,255,255,.3)'; c.fillRect(x + 8, 412, 8, 40); }
   }
   function clock(c) {
     c.fillStyle = met(c, 0, 60, 0, 160, CHROME);
@@ -195,26 +259,64 @@
   }
   // ---------- objets ajoutés (v5) ----------
   const SILVER = ['#ffffff', '#c9d0d6', '#8a949c', '#e6ebee', '#9aa4ab'];
-  function coin(c) {
-    c.fillStyle = met(c, 120, 120, 400, 400, SILVER); circle(c, 256, 256, 170);
-    c.fillStyle = met(c, 400, 400, 120, 120, SILVER); circle(c, 256, 256, 152);
-    c.strokeStyle = '#7a848c'; c.lineWidth = 3; c.beginPath(); c.arc(256, 256, 140, 0, 7); c.stroke();
-    c.fillStyle = '#7a848c'; for (let i = 0; i < 90; i++) { const a = i / 90 * 6.28; c.fillRect(256 + Math.cos(a) * 162 - 1.5, 256 + Math.sin(a) * 162 - 1.5, 3, 3); }
-    // profil allégorique : une femme au bonnet
-    c.fillStyle = met(c, 180, 150, 330, 360, ['#eef1f3', '#a9b2b9', '#d4dadf']);
-    c.beginPath(); c.moveTo(220, 360); c.quadraticCurveTo(200, 300, 222, 250); c.quadraticCurveTo(206, 236, 216, 222); c.quadraticCurveTo(226, 214, 222, 200); c.quadraticCurveTo(236, 150, 290, 150); c.quadraticCurveTo(320, 156, 322, 190); c.quadraticCurveTo(330, 250, 300, 290); c.quadraticCurveTo(300, 330, 320, 360); c.closePath(); c.fill();
-    c.fillStyle = '#8a949c'; c.beginPath(); c.moveTo(232, 196); c.quadraticCurveTo(250, 130, 330, 150); c.quadraticCurveTo(300, 170, 300, 196); c.closePath(); c.fill();
-    c.fillStyle = '#5a636a'; c.font = '800 26px Nunito'; c.textAlign = 'center';
-    c.font = '800 17px Nunito'; c.fillText('RÉPUBLIQUE FRANÇAISE', 256, 134); c.font = '800 22px Nunito'; c.fillText('1933', 256, 392);
+  // texte en arc (légende de pièce, médaille)
+  function arcText(c, txt, cx, cy, r, mid, size, col, inside = false) {
+    c.save(); c.font = `800 ${size}px Fraunces, serif`; c.fillStyle = col; c.textAlign = 'center'; c.textBaseline = 'middle';
+    const w = [...txt].map(ch => c.measureText(ch).width + size * .08), tot = w.reduce((a, b) => a + b, 0);
+    let a = mid - (inside ? -1 : 1) * tot / r / 2;
+    [...txt].forEach((ch, i) => { const da = w[i] / r * (inside ? -1 : 1); a += da / 2; c.save(); c.translate(cx + Math.cos(a) * r, cy + Math.sin(a) * r); c.rotate(a + (inside ? -Math.PI / 2 : Math.PI / 2)); c.fillText(ch, 0, 0); c.restore(); a += da / 2; });
+    c.restore();
+  }
+  // relief frappé : ombre en bas à droite, lumière en haut à gauche, puis la forme
+  function relief(c, path, fill, d = 2.5) {
+    c.save(); c.translate(d, d); path(); c.fillStyle = 'rgba(40,46,52,.55)'; c.fill(); c.restore();
+    c.save(); c.translate(-d * .7, -d * .7); path(); c.fillStyle = 'rgba(255,255,255,.85)'; c.fill(); c.restore();
+    path(); c.fillStyle = fill; c.fill();
+  }
+  function coinBase(c) {
+    // tranche cannelée (la pièce posée, vue un peu de dessus)
+    c.fillStyle = '#6d777f'; c.beginPath(); c.ellipse(256, 270, 172, 168, 0, 0, 7); c.fill();
+    c.strokeStyle = '#4e575e'; c.lineWidth = 2; for (let i = 0; i < 70; i++) { const a = Math.PI * (i / 69); const x = 256 + Math.cos(a) * 170; c.beginPath(); c.moveTo(x, 256 + Math.sin(a) * 166); c.lineTo(x, 270 + Math.sin(a) * 166); c.stroke(); }
+    c.fillStyle = met(c, 110, 100, 400, 420, SILVER); circle(c, 256, 256, 170);
+    // champ légèrement creusé
+    const g = c.createRadialGradient(220, 210, 20, 256, 256, 160); g.addColorStop(0, '#f4f6f8'); g.addColorStop(.7, '#c3cad0'); g.addColorStop(1, '#9aa3aa'); c.fillStyle = g; circle(c, 256, 256, 150);
+    c.strokeStyle = 'rgba(60,66,72,.5)'; c.lineWidth = 2; c.beginPath(); c.arc(256, 256, 151, 0, 7); c.stroke();
+    c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 2; c.beginPath(); c.arc(256, 256, 168, Math.PI * .9, Math.PI * 1.6); c.stroke();
+    // grènetis
+    for (let i = 0; i < 110; i++) { const a = i / 110 * 6.283; c.fillStyle = 'rgba(70,78,86,.7)'; circle(c, 256 + Math.cos(a) * 160, 256 + Math.sin(a) * 160, 2.2); c.fillStyle = 'rgba(255,255,255,.7)'; circle(c, 255 + Math.cos(a) * 160, 255 + Math.sin(a) * 160, 1); }
+  }
+  function coin(c, b) {
+    coinBase(c);
+    const ink = '#c9d0d6';
+    // vagues
+    relief(c, () => { c.beginPath(); c.moveTo(130, 318); for (let x = 130; x <= 382; x += 21) c.quadraticCurveTo(x + 10, 304, x + 21, 318); c.lineTo(382, 334); c.quadraticCurveTo(256, 350, 130, 334); c.closePath(); }, ink);
+    // coque du voilier
+    relief(c, () => { c.beginPath(); c.moveTo(160, 282); c.lineTo(352, 282); c.quadraticCurveTo(344, 312, 316, 316); c.lineTo(196, 316); c.quadraticCurveTo(170, 310, 160, 282); c.closePath(); }, ink);
+    // mâts et voiles gonflées
+    for (const [mx, top, w] of [[208, 168, 42], [256, 146, 50], [304, 172, 40]]) {
+      relief(c, () => { c.beginPath(); c.rect(mx - 2.5, top, 5, 282 - top); }, ink, 1.5);
+      for (const [y0, y1, k] of [[top + 12, top + 58, .8], [top + 66, top + 118, 1], [top + 126, 272, .9]]) {
+        if (y0 > 268) continue;
+        relief(c, () => { c.beginPath(); c.moveTo(mx - w * k, y0); c.quadraticCurveTo(mx, y0 - 6, mx + w * k, y0); c.quadraticCurveTo(mx + w * k + 10, (y0 + y1) / 2, mx + w * k, Math.min(y1, 270)); c.quadraticCurveTo(mx, Math.min(y1, 270) - 6, mx - w * k, Math.min(y1, 270)); c.quadraticCurveTo(mx - w * k + 8, (y0 + y1) / 2, mx - w * k, y0); c.closePath(); }, '#d6dce1', 2);
+      }
+    }
+    relief(c, () => { c.beginPath(); c.moveTo(256, 130); c.lineTo(278, 137); c.lineTo(256, 144); c.closePath(); }, ink, 1.5);
+    if (!b) { arcText(c, 'RÉPUBLIQUE FRANÇAISE', 256, 256, 128, -Math.PI / 2, 21, '#59626a'); arcText(c, '1933', 256, 256, 128, Math.PI / 2, 22, '#59626a', true); }
+    c.fillStyle = '#59626a'; for (const a of [Math.PI * .78, Math.PI * .22]) { c.save(); c.translate(256 + Math.cos(a) * 128, 256 + Math.sin(a) * 128); c.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 3 : 7, q = i * Math.PI / 5 - Math.PI / 2; c.lineTo(Math.cos(q) * r, Math.sin(q) * r); } c.fill(); c.restore(); }
   }
   function coinBack(c) {
-    c.fillStyle = met(c, 120, 120, 400, 400, SILVER); circle(c, 256, 256, 170);
-    c.fillStyle = met(c, 400, 400, 120, 120, SILVER); circle(c, 256, 256, 152);
-    c.fillStyle = '#7a848c'; for (let i = 0; i < 90; i++) { const a = i / 90 * 6.28; c.fillRect(256 + Math.cos(a) * 162 - 1.5, 256 + Math.sin(a) * 162 - 1.5, 3, 3); }
-    c.strokeStyle = '#8a949c'; c.lineWidth = 10; c.lineCap = 'round';
-    for (const s of [-1, 1]) { c.beginPath(); c.arc(256, 300, 110, s < 0 ? 2.2 : .3, s < 0 ? 2.9 : .95); c.stroke(); for (let i = 0; i < 6; i++) { const a = s < 0 ? 2.25 + i * .12 : .35 + i * .12; c.fillStyle = '#8a949c'; c.beginPath(); c.ellipse(256 + Math.cos(a) * 110, 300 + Math.sin(a) * 110, 14, 6, a + 1, 0, 7); c.fill(); } }
-    c.fillStyle = '#5a636a'; c.font = '800 120px Fraunces, serif'; c.textAlign = 'center'; c.fillText('5', 256, 290);
-    c.font = '800 34px Nunito'; c.fillText('FRANCS', 256, 340);
+    coinBase(c);
+    const ink = '#cdd3d8';
+    // rameaux d'olivier
+    for (const s of [-1, 1]) for (let i = 0; i < 7; i++) {
+      const a = Math.PI / 2 + s * (.5 + i * .17), x = 256 + Math.cos(a) * 112, y = 250 + Math.sin(a) * 112;
+      relief(c, () => { c.beginPath(); c.ellipse(x, y, 15, 6, a + s * 1.1, 0, 7); }, ink, 1.5);
+    }
+    relief(c, () => { c.beginPath(); c.arc(256, 250, 112, Math.PI / 2 + .45, Math.PI / 2 + 1.7); c.arc(256, 250, 106, Math.PI / 2 + 1.7, Math.PI / 2 + .45, true); c.closePath(); }, ink, 1.2);
+    relief(c, () => { c.beginPath(); c.arc(256, 250, 112, Math.PI / 2 - 1.7, Math.PI / 2 - .45); c.arc(256, 250, 106, Math.PI / 2 - .45, Math.PI / 2 - 1.7, true); c.closePath(); }, ink, 1.2);
+    // valeur en relief
+    for (const [d, col] of [[3, 'rgba(40,46,52,.55)'], [-2, 'rgba(255,255,255,.9)'], [0, ink]]) { c.fillStyle = col; c.font = '800 128px Fraunces, serif'; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillText('5', 256 + d, 280 + d); c.font = '800 30px Fraunces, serif'; c.fillText('FRANCS', 256 + d, 326 + d); }
+    arcText(c, 'LIBERTÉ · ÉGALITÉ · FRATERNITÉ', 256, 256, 132, -Math.PI / 2, 15, '#59626a');
   }
   function watch(c) {
     const g = BRASS;
@@ -263,7 +365,9 @@
     c.beginPath(); c.moveTo(196, 110); c.quadraticCurveTo(256, 90, 316, 110); c.quadraticCurveTo(340, 200, 350, 330); c.quadraticCurveTo(380, 360, 400, 380); c.lineTo(112, 380); c.quadraticCurveTo(132, 360, 162, 330); c.quadraticCurveTo(172, 200, 196, 110); c.fill();
     c.fillStyle = met(c, 0, 370, 0, 400, BRASS); c.beginPath(); c.ellipse(256, 384, 146, 18, 0, 0, 7); c.fill();
     c.fillStyle = '#6a4410'; circle(c, 256, 420, 18); c.fillRect(252, 380, 8, 30);
-    if (!b) { c.fillStyle = '#6a4410'; c.font = '700 26px Fraunces, serif'; c.textAlign = 'center'; c.fillText('LA MARIE-JEANNE', 256, 270); c.font = '800 20px Nunito'; c.fillText('PORT-MARIN · 1926', 256, 302); }
+    // cordons coulés dans le bronze
+    for (const [y, w0] of [[150, 64], [168, 68], [336, 104]]) { c.fillStyle = 'rgba(90,56,12,.55)'; c.beginPath(); c.ellipse(256, y + 2, w0, 6, 0, 0, Math.PI); c.lineTo(256 - w0, y + 2); c.fill(); c.fillStyle = 'rgba(255,236,170,.6)'; c.beginPath(); c.ellipse(256, y - 1, w0, 5, 0, 0, Math.PI); c.lineTo(256 - w0, y - 1); c.fill(); }
+    if (!b) for (const [d, col] of [[1.5, 'rgba(255,236,170,.7)'], [-1, 'rgba(70,42,8,.8)'], [0, '#a87822']]) { c.fillStyle = col; c.textAlign = 'center'; c.font = '700 21px Fraunces, serif'; c.fillText('LA MARIE-JEANNE', 256 + d, 262 + d); c.font = '700 15px Fraunces, serif'; c.fillText('PORT-MARIN · 1926', 256 + d, 288 + d); }
     c.fillStyle = '#ffffff60'; c.beginPath(); c.ellipse(205, 210, 14, 70, .12, 0, 7); c.fill();
   }
   function compass(c) {
@@ -625,6 +729,100 @@
     { id: 'tv', name: 'Téléviseur', era: 'Le premier poste du village, 1961', draw: tv, back: tvBack, price: 240, tier: 3, layers: { dust: 1, grease: .6, chips: .6 }, chip: '#c98a50', find: 'Le programme TV du 21 juillet 1969', story: 'Le premier téléviseur de Port-Marin, au Café du Port. Tout le village s\'y est entassé pour voir les premiers pas sur la Lune.' },
     { id: 'fresnel', name: 'Lentille de phare', era: 'Phare de la Pointe, 1898', draw: fresnel, back: mirrorBack(fresnel, ['PHARES', 'ET BALISES']), price: 520, tier: 3, layers: { dust: 1, tarnish: 1, grease: .5 }, chip: '#d9a740', find: 'Le carnet du gardien : 11 000 nuits sans panne', story: 'La lentille du phare de la Pointe, démontée quand le phare a été automatisé. Le gardien Yann l\'avait polie chaque matin pendant trente ans.' },
   ];
+  // ---------- objets ajoutés (v9) ----------
+  const ZINC = ['#f2f5f6', '#b9c2c6', '#8a9499', '#d4dadd', '#9aa4a8'];
+  function wateringCan(c, b) {
+    const z = (x0, x1) => met(c, x0, 0, x1, 0, ZINC);
+    // bec long et pomme d'arrosoir
+    c.fillStyle = z(60, 200); c.beginPath(); c.moveTo(160, 330); c.lineTo(78, 178); c.lineTo(96, 170); c.lineTo(186, 300); c.closePath(); c.fill(); c.strokeStyle = 'rgba(50,58,62,.6)'; c.lineWidth = 2; c.stroke();
+    c.save(); c.translate(80, 168); c.rotate(-.55); c.fillStyle = z(-30, 30); c.beginPath(); c.ellipse(0, 0, 32, 14, 0, 0, 7); c.fill(); c.stroke(); c.fillStyle = '#7a8488'; c.beginPath(); c.ellipse(0, -2, 26, 9, 0, 0, 7); c.fill(); c.fillStyle = '#3a4246'; for (let i = 0; i < 14; i++) circle(c, Math.cos(i * 2.4) * (6 + i % 3 * 6), -2 + Math.sin(i * 2.4) * (2 + i % 3 * 2), 1.4); c.restore();
+    // anse supérieure
+    c.strokeStyle = z(180, 420); c.lineWidth = 16; c.lineCap = 'round'; c.beginPath(); c.moveTo(196, 196); c.bezierCurveTo(220, 110, 380, 110, 404, 196); c.stroke(); c.strokeStyle = 'rgba(50,58,62,.4)'; c.lineWidth = 2; c.stroke();
+    // corps ovale
+    c.fillStyle = z(170, 420); c.beginPath(); c.moveTo(170, 200); c.lineTo(420, 200); c.lineTo(424, 420); c.quadraticCurveTo(296, 440, 166, 420); c.closePath(); c.fill(); c.strokeStyle = 'rgba(50,58,62,.6)'; c.lineWidth = 2; c.stroke();
+    // cerclages rivetés
+    for (const y of [214, 300, 404]) { c.fillStyle = z(170, 424); c.beginPath(); c.roundRect(164, y - 7, 262, 14, 5); c.fill(); c.strokeStyle = 'rgba(50,58,62,.5)'; c.lineWidth = 1.5; c.stroke(); c.fillStyle = '#6a7478'; for (let x = 180; x < 420; x += 26) circle(c, x, y, 2.5); }
+    // ouverture
+    c.fillStyle = '#4a5458'; c.beginPath(); c.ellipse(296, 200, 126, 12, 0, 0, 7); c.fill(); c.fillStyle = '#2a3236'; c.beginPath(); c.ellipse(296, 202, 110, 8, 0, 0, 7); c.fill();
+    // anse arrière
+    c.strokeStyle = z(400, 470); c.lineWidth = 14; c.beginPath(); c.moveTo(422, 240); c.bezierCurveTo(476, 250, 476, 360, 422, 372); c.stroke();
+    // marque estampée
+    if (!b) { c.fillStyle = 'rgba(60,70,74,.6)'; c.beginPath(); c.ellipse(296, 352, 54, 22, 0, 0, 7); c.fill(); c.fillStyle = '#d4dadd'; c.font = '800 13px Nunito'; c.textAlign = 'center'; c.fillText('ZINGUERIE', 296, 350); c.font = '700 11px Nunito'; c.fillText('PORT-MARIN', 296, 364); }
+    c.fillStyle = 'rgba(255,255,255,.4)'; c.fillRect(196, 226, 18, 170);
+  }
+  function deskLamp(c, b) {
+    // socle en laiton
+    c.fillStyle = met(c, 130, 0, 382, 0, BRASS); c.beginPath(); c.ellipse(256, 440, 130, 26, 0, 0, 7); c.fill(); c.strokeStyle = 'rgba(80,50,10,.6)'; c.lineWidth = 2; c.stroke();
+    c.fillStyle = met(c, 140, 0, 372, 0, BRASS); c.beginPath(); c.moveTo(130, 440); c.lineTo(150, 410); c.quadraticCurveTo(256, 396, 362, 410); c.lineTo(382, 440); c.quadraticCurveTo(256, 470, 130, 440); c.fill(); c.stroke();
+    // tirette
+    c.strokeStyle = met(c, 0, 0, 512, 0, BRASS); c.lineWidth = 3; c.beginPath(); c.moveTo(340, 250); c.lineTo(340, 320); c.stroke(); c.fillStyle = met(c, 330, 0, 350, 0, BRASS); c.beginPath(); c.ellipse(340, 326, 7, 10, 0, 0, 7); c.fill();
+    // tige ouvragée
+    c.fillStyle = met(c, 244, 0, 268, 0, BRASS); c.fillRect(246, 250, 20, 160);
+    for (const y of [280, 330, 380]) { c.fillStyle = met(c, 230, 0, 282, 0, BRASS); c.beginPath(); c.ellipse(256, y, 22, 9, 0, 0, 7); c.fill(); c.stroke(); }
+    // abat-jour en verre vert opalin
+    const gs = c.createLinearGradient(0, 150, 0, 260); gs.addColorStop(0, '#5ac08a'); gs.addColorStop(.5, '#1f7a4c'); gs.addColorStop(1, '#0e4a2c');
+    c.fillStyle = gs; c.beginPath(); c.moveTo(110, 252); c.quadraticCurveTo(116, 160, 200, 148); c.lineTo(312, 148); c.quadraticCurveTo(396, 160, 402, 252); c.closePath(); c.fill(); c.strokeStyle = 'rgba(10,40,20,.6)'; c.lineWidth = 2; c.stroke();
+    c.fillStyle = '#fff6c8'; c.beginPath(); c.ellipse(256, 252, 146, 14, 0, 0, Math.PI); c.fill();
+    const glow = c.createRadialGradient(256, 262, 4, 256, 262, 140); glow.addColorStop(0, 'rgba(255,240,180,.9)'); glow.addColorStop(1, 'rgba(255,240,180,0)'); c.fillStyle = glow; c.beginPath(); c.ellipse(256, 256, 146, 20, 0, 0, Math.PI); c.fill();
+    c.fillStyle = met(c, 110, 0, 402, 0, BRASS); c.fillRect(106, 246, 300, 8); c.fillRect(196, 142, 120, 8);
+    c.fillStyle = 'rgba(255,255,255,.4)'; c.beginPath(); c.moveTo(140, 236); c.quadraticCurveTo(146, 182, 196, 166); c.lineTo(204, 172); c.quadraticCurveTo(164, 190, 158, 236); c.fill();
+    if (!b) { c.fillStyle = 'rgba(255,240,200,.35)'; c.font = 'italic 700 15px Fraunces, serif'; c.textAlign = 'center'; c.fillText('Notaire Morel', 256, 200); }
+  }
+  function locomotive(c, b) {
+    const blk = (y0, y1) => met(c, 0, y0, 0, y1, ['#4a4a52', '#1d1d22', '#2e2e34']);
+    const grn = (y0, y1) => met(c, 0, y0, 0, y1, ['#7ad0a0', '#2f8f5b', '#1a5a38']);
+    // châssis
+    c.fillStyle = '#c33b2e'; c.fillRect(56, 330, 400, 22); c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(56, 346, 400, 6);
+    // chaudière
+    c.fillStyle = grn(220, 330); c.beginPath(); c.roundRect(60, 220, 260, 112, [50, 10, 10, 50]); c.fill(); c.strokeStyle = 'rgba(10,30,20,.6)'; c.lineWidth = 2; c.stroke();
+    for (const x of [120, 190, 260]) { c.fillStyle = met(c, 0, 220, 0, 332, BRASS); c.fillRect(x, 220, 10, 112); }
+    // façade de chaudière
+    c.fillStyle = blk(220, 332); c.beginPath(); c.ellipse(64, 276, 22, 56, 0, 0, 7); c.fill(); c.fillStyle = met(c, 0, 0, 512, 0, BRASS); circle(c, 60, 276, 10);
+    // cheminée, dôme, sifflet
+    c.fillStyle = blk(140, 220); c.beginPath(); c.moveTo(96, 222); c.lineTo(102, 160); c.lineTo(86, 146); c.lineTo(150, 146); c.lineTo(134, 160); c.lineTo(140, 222); c.closePath(); c.fill();
+    c.fillStyle = met(c, 180, 0, 240, 0, BRASS); c.beginPath(); c.moveTo(184, 222); c.quadraticCurveTo(184, 180, 210, 178); c.quadraticCurveTo(236, 180, 236, 222); c.fill();
+    c.fillStyle = met(c, 270, 0, 290, 0, BRASS); c.fillRect(274, 196, 10, 26); circle(c, 279, 194, 7);
+    // cabine
+    c.fillStyle = grn(170, 332); c.beginPath(); c.roundRect(310, 180, 140, 152, 6); c.fill(); c.stroke();
+    c.fillStyle = '#c33b2e'; c.beginPath(); c.roundRect(300, 164, 160, 20, 6); c.fill(); c.stroke();
+    c.fillStyle = met(c, 0, 200, 0, 260, ['#ffe9a8', '#e0b54a']); c.beginPath(); c.roundRect(330, 204, 46, 52, 6); c.fill(); c.beginPath(); c.roundRect(390, 204, 46, 52, 6); c.fill();
+    c.fillStyle = 'rgba(10,30,20,.6)'; c.fillRect(330, 228, 46, 3); c.fillRect(390, 228, 46, 3);
+    if (!b) { c.fillStyle = '#ffe9a8'; c.font = '800 24px Fraunces, serif'; c.textAlign = 'center'; c.fillText('231', 380, 300); }
+    // roues motrices et bielle
+    for (const [x, r] of [[110, 30], [200, 44], [300, 44], [410, 30]]) {
+      c.fillStyle = '#1d1d22'; circle(c, x, 380, r); c.fillStyle = '#c33b2e'; circle(c, x, 380, r - 6);
+      c.strokeStyle = '#1d1d22'; c.lineWidth = 4; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; c.beginPath(); c.moveTo(x, 380); c.lineTo(x + Math.cos(a) * (r - 6), 380 + Math.sin(a) * (r - 6)); c.stroke(); }
+      c.fillStyle = met(c, x - 8, 372, x + 8, 388, CHROME); circle(c, x, 380, 8);
+    }
+    c.strokeStyle = met(c, 0, 0, 512, 0, CHROME); c.lineWidth = 10; c.beginPath(); c.moveTo(200, 396); c.lineTo(300, 396); c.stroke(); c.fillStyle = '#5c666e'; circle(c, 200, 396, 5); circle(c, 300, 396, 5);
+    // chasse-pierres
+    c.fillStyle = blk(330, 400); c.beginPath(); c.moveTo(56, 340); c.lineTo(20, 400); c.lineTo(80, 400); c.closePath(); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(80, 232, 220, 8);
+  }
+  function foghorn(c, b) {
+    // pavillon conique en laiton
+    c.fillStyle = met(c, 0, 120, 0, 400, ['#fff1b8', '#e0b54a', '#a8781e', '#6a4410', '#c99a3a']);
+    c.beginPath(); c.moveTo(250, 236); c.lineTo(440, 110); c.quadraticCurveTo(480, 256, 440, 402); c.lineTo(250, 276); c.closePath(); c.fill(); c.strokeStyle = 'rgba(80,50,10,.6)'; c.lineWidth = 2; c.stroke();
+    c.fillStyle = met(c, 420, 0, 470, 0, ['#8a5c18', '#3a2408']); c.beginPath(); c.ellipse(442, 256, 30, 146, 0, 0, 7); c.fill();
+    c.strokeStyle = met(c, 0, 100, 0, 410, BRASS); c.lineWidth = 8; c.beginPath(); c.ellipse(442, 256, 30, 146, 0, 0, 7); c.stroke();
+    c.fillStyle = '#1a1006'; c.beginPath(); c.ellipse(446, 256, 18, 120, 0, 0, 7); c.fill();
+    // soufflet en cuir
+    for (let i = 0; i < 7; i++) { const x = 90 + i * 18; c.fillStyle = i % 2 ? '#5a3416' : '#8a5428'; c.beginPath(); c.moveTo(x, 200 - i * 2); c.lineTo(x + 18, 196 - i * 2); c.lineTo(x + 18, 316 + i * 2); c.lineTo(x, 312 + i * 2); c.closePath(); c.fill(); }
+    c.fillStyle = met(c, 0, 180, 0, 340, ['#c98a50', '#8a5428', '#5a3416']); c.beginPath(); c.roundRect(52, 180, 40, 152, 8); c.fill(); c.strokeStyle = 'rgba(40,20,8,.6)'; c.stroke();
+    // poignée
+    c.strokeStyle = met(c, 0, 0, 512, 0, BRASS); c.lineWidth = 10; c.lineCap = 'round'; c.beginPath(); c.moveTo(56, 256); c.lineTo(20, 256); c.stroke(); c.fillStyle = '#3a2214'; c.beginPath(); c.roundRect(4, 232, 20, 48, 8); c.fill();
+    // collier et anche
+    c.fillStyle = met(c, 0, 220, 0, 292, BRASS); c.beginPath(); c.roundRect(214, 222, 42, 68, 8); c.fill(); c.stroke();
+    c.fillStyle = met(c, 0, 0, 512, 0, CHROME); for (const y of [230, 282]) circle(c, 235, y, 4);
+    if (!b) { c.fillStyle = 'rgba(80,50,10,.55)'; c.save(); c.translate(350, 256); c.font = '700 15px Fraunces, serif'; c.textAlign = 'center'; c.fillText('PHARES ET BALISES', 0, 6); c.restore(); }
+    c.fillStyle = 'rgba(255,255,255,.4)'; c.beginPath(); c.moveTo(270, 232); c.lineTo(430, 128); c.lineTo(434, 140); c.lineTo(276, 240); c.fill();
+  }
+  const MORE_OBJECTS = [
+    { id: 'can', name: 'Arrosoir en zinc', era: 'Jardin du presbytère, 1931', draw: wateringCan, back: mirrorBack(wateringCan, ['ZINGUERIE', 'PORT-MARIN']), price: 28, tier: 0, layers: { dirt: 1, rust: .8 }, chip: '#9aa4a8', find: 'Un sachet de graines de capucines', story: 'L\'arrosoir du curé, qui faisait pousser les plus belles capucines du village contre le mur de l\'église.' },
+    { id: 'lamp', name: 'Lampe de bureau', era: 'Étude du notaire Morel, 1932', draw: deskLamp, back: mirrorBack(deskLamp, ['LUMINAIRES', 'MOREL']), price: 85, tier: 1, layers: { dust: 1, tarnish: .8, grease: .4 }, chip: '#1f7a4c', find: 'Un testament oublié sous le socle', story: 'Sous cette lampe, le notaire Morel a lu les testaments de tout Port-Marin. Son petit-fils dit qu\'elle n\'a jamais été éteinte un jour de semaine.' },
+    { id: 'loco', name: 'Locomotive', era: 'Jouet mécanique, 1951', draw: locomotive, back: mirrorBack(locomotive, ['JOUETS KERVEN', 'N° 231']), price: 120, tier: 2, layers: { dust: .9, rust: .7, chips: .6 }, chip: '#2f8f5b', find: 'Un petit billet « Port-Marin – Paris, aller simple »', story: 'Le cadeau de Noël de Lucien en 1951. Il a fait tourner ce train autour du sapin pendant dix hivers, puis il est devenu vrai conducteur de train.' },
+    { id: 'foghorn', name: 'Corne de brume', era: 'Phare de la Pointe, 1912', draw: foghorn, back: mirrorBack(foghorn, ['PHARES', 'ET BALISES']), price: 260, tier: 3, layers: { tarnish: 1, grease: .6, dirt: .6 }, chip: '#a8781e', find: 'Une liste des bateaux sauvés par temps de brume', story: 'Les nuits de brume, le gardien soufflait dans cette corne toutes les trente secondes. Les marins disent qu\'on l\'entendait jusqu\'aux Roches Noires.' },
+  ];
   // tier : débloqué selon la réputation du musée
   window.RESTAURO_OBJECTS = [
     { id: 'plaque', find: 'Une photo de mariage glissée derrière la plaque', story: "Marcel tenait le Café du Port. Chaque matin, il accrochait cette plaque avant d'ouvrir. Sa fille l'a gardée quand le café a fermé, en 1979.", name: 'Plaque émaillée', era: 'Café du port, 1952', draw: plaque, back: plaqueBack, price: 20, tier: 0, layers: { dirt: 1, rust: .6, chips: .6 }, chip: '#8f979e' },
@@ -638,6 +836,6 @@
     { id: 'gramophone', find: 'Un disque de valse, 78 tours', story: "Le gramophone du bal du samedi, à l'hôtel de la Plage. On dit que la moitié des couples du village s'y sont rencontrés.", name: 'Gramophone', era: 'Pavillon en laiton, 1910', draw: gramophone, back: mirrorBack(gramophone, ['DUVAL ET FILS', 'PARIS 1910']), price: 200, tier: 3, layers: { dust: 1, tarnish: .9, chips: .5 }, chip: '#e2c38e' },
     { id: 'helmet', find: 'Une plaque gravée : Scaphandrier Le Goff', story: "Yves Le Goff a remonté avec ce casque la cloche de l'ancienne église engloutie. Elle sonne aujourd'hui sur la place du port.", name: 'Casque de scaphandrier', era: 'Marine marchande, 1934', draw: helmet, back: mirrorBack(helmet, ['ATELIERS', 'LE GOFF']), price: 320, tier: 3, layers: { dirt: 1, tarnish: 1 }, chip: '#8a5c18' },
   ];
-  window.RESTAURO_OBJECTS.push(...NEW_OBJECTS, ...COOL_OBJECTS, ...GRAND_OBJECTS);
+  window.RESTAURO_OBJECTS.push(...NEW_OBJECTS, ...COOL_OBJECTS, ...GRAND_OBJECTS, ...MORE_OBJECTS);
   window.RESTAURO_TIERS = [0, 3, 8, 15]; // réputation nécessaire par palier
 })();
