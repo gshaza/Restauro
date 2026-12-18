@@ -56,3 +56,8 @@ Sons enregistrés par outil et musique douce, 20 objets puis plus, des lieux du 
 - Accueil : l'établi la nuit sous une lampe d'atelier, une lanterne à moitié restaurée, titre sobre.
 - Plus de phrases d'explication sous les onglets.
 - Nettoyage plus exigeant, selon la rareté de l'objet (constante TOUGH dans game.js).
+
+## Nouveautés v11
+- Accueil : montre à gousset en laiton dessinée de façon réaliste (boîtier, chaîne, cadran émaillé, verre), à moitié patinée.
+- Difficulté de nettoyage intermédiaire (TOUGH [.3, .26, .22, .19]).
+- Passé 80 % d'une saleté, les restes brillent en doré et partent plus vite (pinceau 1,2x plus large, 1,5x plus efficace).
