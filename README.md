@@ -12,7 +12,7 @@ Le jeu tourne dans un navigateur, sans installation : ouvre `index.html` (ou ser
 - **11 outils** : soufflette, brosse, mousse, spray d'eau, ponceuse, pinceau et chiffon, plus 4 outils pro à débloquer (karcher, aérographe, ponceuse orbitale, polisseuse), chacun améliorable sur 3 niveaux.
 - **Brocante** : on achète des objets de 1 à 3 étoiles.
 - **Commandes** : des clients du village paient mieux que le marché.
-- **Musée** : une étagère par collection (7 collections, 24 objets) qu'on fait défiler, des bonus permanents et des visiteurs qui laissent des pourboires.
+- **Musée** : une étagère par collection (9 collections, 30 objets) qu'on fait défiler, des bonus permanents et des visiteurs qui laissent des pourboires.
 - **Réglages** : son, vibrations, recommencer la partie.
 - **Progression** : le niveau d'atelier débloque les objets rares et les outils pro. La sauvegarde est automatique (localStorage).
 
@@ -22,7 +22,7 @@ Le jeu tourne dans un navigateur, sans installation : ouvre `index.html` (ou ser
 |---|---|
 | `index.html` | Écrans (menu, atelier, brocante, commandes, musée, outils) |
 | `style.css` | Thème clair |
-| `objects.js` | Les 24 objets dessinés en canvas (recto et verso), leurs histoires, trouvailles et saletés |
+| `objects.js` | Les 30 objets dessinés en canvas (recto et verso), leurs histoires, trouvailles et saletés |
 | `game.js` | Boucle de jeu : génération des saletés, outils, économie, musée, sauvegarde |
 
 Tout est en JavaScript sans dépendance ni étape de build.
@@ -38,3 +38,10 @@ Sons enregistrés par outil et musique douce, 20 objets puis plus, des lieux du 
 - Arrivage du jour à la brocante, courrier du jour (série de 7 jours), carnet des trouvailles.
 - Confettis en fin de restauration, compteur de pièces animé.
 - Musée épuré : une collection à la fois, en onglets.
+
+## Nouveautés v8
+- Outils dessinés qui apparaissent sous le doigt et s'animent ; nouvelles icônes.
+- Ambiance sonore d'atelier (horloge, mouettes), clics d'interface, jingle de fin.
+- Interface plus soignée (barre du haut, cartes, transitions, fenêtres).
+- Brocante : jamais deux fois le même objet, priorité aux objets jamais restaurés.
+- 6 objets : boîte à biscuits, barre de bateau, machine à coudre, accordéon, téléviseur, lentille de phare ; 2 collections.
