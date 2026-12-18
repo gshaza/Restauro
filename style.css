@@ -237,3 +237,8 @@ h2{font-family:Fraunces,serif;letter-spacing:-.01em}
 @keyframes breathe{50%{opacity:.35}}
 .menuBox h1{background:linear-gradient(100deg,#e9d6ae 0%,#e9d6ae 38%,#fff6dc 46%,#d8a94a 52%,#e9d6ae 60%,#e9d6ae 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 2px 18px #000c);animation:foil 6s ease-in-out infinite}
 @keyframes foil{0%,55%{background-position:100% 0}100%{background-position:0 0}}
+/* v13 : accueil photo, titre sobre */
+.menuBox{padding-top:calc(8vh + env(safe-area-inset-top))}
+.menuBox h1{background:none;-webkit-background-clip:initial;background-clip:initial;color:#f6ecd6;animation:none;filter:none;text-shadow:0 2px 16px #000c,0 1px 2px #000}
+.menuBox .tag{color:#efe0bf;text-shadow:0 1px 6px #000}
+.menuBox .tag span{background:#efe0bf99}

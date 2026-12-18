@@ -31,6 +31,15 @@ Tout est en JavaScript sans dépendance ni étape de build.
 
 Sons enregistrés par outil et musique douce, 20 objets puis plus, des lieux du village qui rouvrent avec les collections, puis l'emballage Android avec Capacitor.
 
+## Nouveautés v13
+
+- Objets en HD : 42 objets photoréalistes (modèles 3D CC0 de Poly Haven, rendus recto et verso). Nouveau catalogue et 7 collections.
+- Accueil et atelier : vraie photo d'atelier en fond, objets posés sur un vrai établi en bois.
+- Outils simples : Plumeau, Brosse, Savon, Eau, Éponge, Pinceau, Chiffon, puis Jet d'eau, Ponceuse et Polisseuse. L'aérographe est retiré.
+- Nettoyage un peu plus facile : un reste très pâle ne compte plus comme sale.
+- Nouvelle sauvegarde (restauro-v4), car le catalogue d'objets a changé.
+- Crédits : assets/CREDITS.md
+
 ## Nouveautés v7
 - Accueil : la façade de l'atelier (enseigne, store, vitrine animée).
 - Finition des objets : contour, volume et liseré de lumière.
