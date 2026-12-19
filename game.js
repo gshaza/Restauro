@@ -6,12 +6,12 @@ const LAYERS = ['chips', 'rust', 'tarnish', 'grease', 'dirt', 'dust']; // de bas
 const LNAME = { dirt: 'Boue', rust: 'Rouille', chips: 'Peinture', tarnish: 'Ternissure', grease: 'Graisse', dust: 'Poussière', foam: 'Savon' };
 const LCOL = { dirt: '#6b5a3c', rust: '#a8571e', chips: '#9aa3ab', tarnish: '#7f8a6a', grease: '#2e2a22', dust: '#cfc8ba', foam: '#bfe3f7' };
 const TOOLS = [
-  { id: 'brush', name: 'Brosse', base: true, r: 30, eff: { dirt: .5, dust: .45 }, snd: [900, 1], col: '#c8a46a' },
-  { id: 'sander', name: 'Éponge', base: true, r: 26, eff: { rust: .2, dirt: .15 }, snd: [1100, .8], col: '#d9a740' },
-  { id: 'foam', name: 'Savon', base: true, r: 36, eff: {}, snd: [300, .5], col: '#ffffff', help: 'Savon : étale-le sur la graisse, puis rince à l\'eau.' },
-  { id: 'spray', name: 'Eau', base: true, r: 42, eff: { foam: .55, dirt: .12, dust: .3 }, snd: [3800, .7], col: '#5cc8ff' },
+  { id: 'brush', name: 'Brosse', base: true, r: 32, eff: { dirt: .55, dust: .5 }, snd: [900, 1], col: '#c8a46a' },
+  { id: 'sander', name: 'Éponge', base: true, r: 28, eff: { rust: .28, dirt: .2, grease: .05 }, snd: [1100, .8], col: '#d9a740' },
+  { id: 'foam', name: 'Savon', base: true, r: 40, eff: { grease: .08, dirt: .06 }, snd: [300, .5], col: '#ffffff', help: 'Savon : étale-le sur la graisse, puis rince à l\'eau.' },
+  { id: 'spray', name: 'Eau', base: true, r: 46, eff: { foam: .85, dirt: .3, dust: .5, grease: .06 }, snd: [3800, .7], col: '#5cc8ff' },
   { id: 'paint', name: 'Pinceau', base: true, r: 20, eff: { chips: .32 }, snd: [500, .4], col: '#c33b2e' },
-  { id: 'cloth', name: 'Chiffon', base: true, r: 38, eff: { tarnish: .13, dust: .25 }, snd: [1500, .5], col: '#e8e0d0' },
+  { id: 'cloth', name: 'Chiffon', base: true, r: 40, eff: { tarnish: .18, dust: .3 }, snd: [1500, .5], col: '#e8e0d0' },
   { id: 'karcher', name: 'Perceuse brosse', base: false, lvl: 2, cost: 250, r: 46, eff: { dirt: .9, dust: .8, rust: .4, chips: .3 }, snd: [400, 1.5], col: '#f0c330' },
   { id: 'orbital', name: 'Dégraissant', base: false, lvl: 4, cost: 650, r: 50, eff: { grease: .35, foam: 1, dirt: .3 }, snd: [3200, .7], col: '#5cc8ff' },
   { id: 'polisher', name: 'Pâte à polir', base: false, lvl: 5, cost: 900, r: 50, eff: { tarnish: .4 }, snd: [1100, 1], col: '#b0e0a0' },
@@ -588,7 +588,7 @@ function openJob() {
 function bestTool(k) {
   if (!k) return null;
   if (k === 'grease') return 'foam';
-  if (k === 'foam') return st.tools.karcher ? 'karcher' : 'spray';
+  if (k === 'foam') return st.tools.orbital ? 'orbital' : 'spray';
   return TOOLS.find(t => t.eff[k] && st.tools[t.id] && !t.base)?.id || TOOLS.find(t => t.eff[k] && st.tools[t.id])?.id;
 }
 function saveJob() {
@@ -648,7 +648,7 @@ function frac(c, mc) {
   for (let i = 3; i < d.length; i += 4) if (d[i] > 90) n++; // un reste très pâle ne compte plus
   return n / mc;
 }
-const nearDone = (si, k) => { const i0 = st.job?.init?.[si]?.[k] || 0, l = sideLeft[si][k] || 0; return i0 > .03 && l > .03 && l <= i0 * .2; };
+const nearDone = (si, k) => { const i0 = st.job?.init?.[si]?.[k] || 0, l = sideLeft[si][k] || 0; return i0 > .03 && l > .03 && l <= i0 * .3; }; // dès 70 % nettoyé
 const hlC = mk(), hlx = hlC.getContext('2d');
 // avancement 0..1 d'une saleté : 100 % pile quand elle compte comme finie (≤ 3 %)
 const prog = (si, k) => { const i0 = st.job?.init?.[si]?.[k] || 0, l = sideLeft[si][k] || 0; return i0 <= .03 || l <= .03 ? 1 : Math.max(0, Math.min(.99, (i0 - l) / (i0 - .03))); };
@@ -843,7 +843,7 @@ function foamStamp(sd, x0, y0, x1, y1, R) {
 function scrub(x0, y0, x1, y1) {
   const t = TOOLS.find(q => q.id === tool), lv = st.tools[tool] || 1, R = t.r * (1 + .2 * (lv - 1)), mult = (1 + .3 * (lv - 1)) * bonus('tool') * TOUGH[byId(st.job.id).tier], sd = side(), sl = sideLeft[inst.cur];
   let hit = 0, topHit = null;
-  if (tool === 'foam') { hit = foamStamp(sd, x0, y0, x1, y1, R); topHit = 'foam'; }
+  if (tool === 'foam') { hit = foamStamp(sd, x0, y0, x1, y1, R); topHit = 'foam'; for (const k of ['grease', 'dirt']) if ((sl[k] || 0) > 0) erase(sd.L[k], x0, y0, x1, y1, R * .8, Math.min(1, t.eff[k] * mult * (nearDone(inst.cur, k) ? 1.5 : 1))); }
   else {
     if (t.eff.foam && (sl.foam || 0) > 0) { const h = erase(sd.foam, x0, y0, x1, y1, R, Math.min(1, t.eff.foam * mult)); if (h) { topHit = 'water'; hit += h; } }
     for (const k of LAYERS.slice().reverse()) if (t.eff[k] && (sl[k] || 0) > 0) { const h = erase(sd.L[k], x0, y0, x1, y1, R * (nearDone(inst.cur, k) ? 1.2 : 1), Math.min(1, t.eff[k] * mult * (nearDone(inst.cur, k) ? 1.5 : 1))); if (h && !topHit) topHit = k; hit += h; }
@@ -917,7 +917,7 @@ function frame(now) {
       if (sd.wet && sd.wetOn > 0) { sd.wetOn -= .12; const w = sd.wet.getContext('2d'); w.globalCompositeOperation = 'destination-out'; w.fillStyle = 'rgba(0,0,0,.05)'; w.fillRect(0, 0, S, S); w.globalCompositeOperation = 'source-over'; if (sd.wetOn <= 0) w.clearRect(0, 0, S, S); }
       if ((sideLeft[si].foam || 0) < .005) return;
       if (si === inst.cur) for (let n = 0; n < 3; n++) { const px = Math.random() * S, py = Math.random() * S; if (sd.foam.getContext('2d').getImageData(px | 0, py | 0, 1, 1).data[3] > 150) parts.push({ x: px, y: py, vx: 0, vy: -8, l: .5, r: 1.5 + Math.random() * 3, c: '#ffffff', g: 0, ring: true }); }
-      for (const [k, a] of [['grease', .09], ['dirt', .03]]) { if (!(sideLeft[si][k] > 0)) continue; const x = sd.L[k].getContext('2d'); x.globalCompositeOperation = 'destination-out'; x.globalAlpha = a; x.drawImage(sd.foam, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; any = true; }
+      for (const [k, a] of [['grease', .16], ['dirt', .08]]) { if (!(sideLeft[si][k] > 0)) continue; const x = sd.L[k].getContext('2d'); x.globalCompositeOperation = 'destination-out'; x.globalAlpha = a; x.drawImage(sd.foam, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; any = true; }
     });
     if (any && !down && now - lastMeasure > 500) { lastMeasure = now; measure(); }
   }
@@ -931,7 +931,7 @@ function frame(now) {
     ctx.translate(S / 2, 0); ctx.scale(sx, 1); ctx.translate(-S / 2, 0);
     const sd = side();
     const hdI = inst.o.hd && (inst.cur ? inst.o.imgB : inst.o.imgF); if (hdI && hdI.complete) ctx.drawImage(hdI, 0, 0, S, S); else ctx.drawImage(sd.clean, 0, 0); for (const k of LAYERS) ctx.drawImage(sd.L[k], 0, 0); drawWet(sd, now / 1000); if ((sideLeft[inst.cur].foam || 0) > .002 || tool === 'foam') drawFoam(sd, now / 1000);
-    // passé 80 % : les dernières traces brillent pour qu'on les repère
+    // passé 70 % : les dernières traces brillent pour qu'on les repère
     if (!finishing && flip < 0) { const pulse = .55 + .45 * Math.sin(now / 180); for (const k of LAYERS) if (nearDone(inst.cur, k)) {
       hlx.globalCompositeOperation = 'copy'; hlx.drawImage(sd.L[k], 0, 0); hlx.globalCompositeOperation = 'source-over'; for (let r = 0; r < 4; r++) hlx.drawImage(hlC, 0, 0); hlx.globalCompositeOperation = 'source-in'; hlx.fillStyle = `rgba(255,214,90,${.55 + .35 * pulse})`; hlx.fillRect(0, 0, S, S);
       ctx.save(); ctx.shadowColor = `rgba(255,190,60,${.9 * pulse})`; ctx.shadowBlur = 14 * dpr; ctx.drawImage(hlC, 0, 0); ctx.restore(); } }

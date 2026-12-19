@@ -91,3 +91,9 @@ Sons enregistrés par outil et musique douce, 20 objets puis plus, des lieux du 
 
 - Mousse réaliste : bulles fines et serrées, en volume avec une ombre douce, qui respirent et éclatent par petites bulles.
 - Eau réaliste : jet de gouttelettes depuis la bouteille, éclaboussures, coulures qui descendent le long de l'objet, surface mouillée et brillante qui sèche en quelques secondes.
+
+## Nouveautés v17
+
+- Surbrillance des dernières traces dès 70 % nettoyé.
+- Savon : décolle aussi la graisse et la boue en frottant, et dissout deux fois plus vite. Eau : rince la mousse plus vite et emporte la boue, la poussière et un peu de graisse.
+- Éponge, brosse et chiffon un peu plus efficaces.
