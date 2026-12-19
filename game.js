@@ -784,18 +784,58 @@ function erase(layer, x0, y0, x1, y1, R, str) {
   lx.globalCompositeOperation = 'source-over';
   return hit;
 }
+// ---------- mousse et eau ----------
+let foamTexC = null;
+function FOAMTEX() {
+  if (foamTexC) return foamTexC; foamTexC = mk(); const x = foamTexC.getContext('2d');
+  const bub = (bx, by, r, a, tint) => {
+    const g = x.createRadialGradient(bx - r * .2, by - r * .25, r * .1, bx, by, r);
+    g.addColorStop(0, `rgba(255,255,255,${.8 * a})`); g.addColorStop(.8, `rgba(250,252,255,${.9 * a})`); g.addColorStop(.92, tint || `rgba(158,175,192,${.85 * a})`); g.addColorStop(1, `rgba(225,232,240,${.4 * a})`);
+    x.fillStyle = g; x.beginPath(); x.arc(bx, by, r, 0, 7); x.fill();
+    x.fillStyle = `rgba(255,255,255,${.9 * a})`; x.beginPath(); x.ellipse(bx - r * .4, by - r * .45, r * .18, r * .11, -.6, 0, 7); x.fill();
+    x.fillStyle = `rgba(255,255,255,${.5 * a})`; x.beginPath(); x.arc(bx + r * .42, by + r * .38, r * .1, 0, 7); x.fill();
+  };
+  x.fillStyle = 'rgba(240,244,248,.9)'; x.fillRect(0, 0, S, S); // mousse fine, compacte, en dessous
+  for (let i = 0; i < 12000; i++) bub(Math.random() * S, Math.random() * S, .8 + Math.random() * 1.4, .6);
+  for (let i = 0; i < 3200; i++) bub(Math.random() * S, Math.random() * S, 2.5 + Math.pow(Math.random(), 2) * 6, .9);
+  const iri = ['rgba(210,195,235,.6)', 'rgba(185,225,228,.6)', 'rgba(238,222,190,.6)'];
+  for (let i = 0; i < 45; i++) bub(Math.random() * S, Math.random() * S, 6 + Math.random() * 5, .55, iri[i % 3]);
+  return foamTexC;
+}
+const fxC = mk(), fxX = fxC.getContext('2d');
+function drawFoam(sd, t) {
+  // ombre douce sous la mousse : elle a du volume
+  fxX.globalCompositeOperation = 'copy'; fxX.filter = 'blur(3px)'; fxX.drawImage(sd.foam, 2, 5); fxX.filter = 'none';
+  fxX.globalCompositeOperation = 'source-in'; fxX.fillStyle = 'rgba(30,40,50,.32)'; fxX.fillRect(0, 0, S, S); ctx.drawImage(fxC, 0, 0);
+  // bulles : la texture « respire » doucement
+  fxX.globalCompositeOperation = 'copy'; const k = 1 + Math.sin(t * 1.3) * .012; fxX.drawImage(FOAMTEX(), S / 2 - S * k / 2 + Math.sin(t * .7) * 1.5, S / 2 - S * k / 2, S * k, S * k);
+  fxX.globalCompositeOperation = 'destination-in'; fxX.drawImage(sd.foam, 0, 0); fxX.globalCompositeOperation = 'source-over'; ctx.drawImage(fxC, 0, 0);
+}
+function drawWet(sd, t) {
+  if (!sd.wet || !sd.wetOn) return;
+  // surface mouillée : plus sombre et brillante
+  fxX.globalCompositeOperation = 'copy'; fxX.drawImage(sd.wet, 0, 0); fxX.globalCompositeOperation = 'source-in'; fxX.fillStyle = 'rgba(12,22,34,.12)'; fxX.fillRect(0, 0, S, S); ctx.drawImage(fxC, 0, 0);
+  fxX.globalCompositeOperation = 'copy'; fxX.drawImage(sd.wet, 0, 0); fxX.globalCompositeOperation = 'source-in';
+  const g = fxX.createLinearGradient(0, 0, S, S); const o = (t * .15) % 1;
+  g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(Math.max(0, o - .08), 'rgba(255,255,255,0)'); g.addColorStop(o, 'rgba(255,255,255,.45)'); g.addColorStop(Math.min(1, o + .08), 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+  fxX.fillStyle = g; fxX.fillRect(0, 0, S, S); fxX.globalCompositeOperation = 'source-over'; ctx.drawImage(fxC, 0, 0);
+}
+function wetStamp(sd, x, y, r, a) {
+  if (!sd.wet) sd.wet = mk(); const w = sd.wet.getContext('2d'); const g = w.createRadialGradient(x, y, 0, x, y, r);
+  g.addColorStop(0, `rgba(0,0,0,${a})`); g.addColorStop(1, 'rgba(0,0,0,0)'); w.fillStyle = g; w.beginPath(); w.arc(x, y, r, 0, 7); w.fill(); sd.wetOn = 4;
+}
+const onObj = (sd, x, y) => { if (x < 0 || y < 0 || x >= S || y >= S) return false; if (!sd.md) sd.md = sd.mask.getContext('2d').getImageData(0, 0, S, S).data; return sd.md[((y | 0) * S + (x | 0)) * 4 + 3] > 100; };
 function foamStamp(sd, x0, y0, x1, y1, R) {
-  const fx = sd.foam.getContext('2d'), dist = Math.hypot(x1 - x0, y1 - y0), steps = Math.max(1, Math.ceil(dist / (R * .5)));
+  const fx = sd.foam.getContext('2d'), dist = Math.hypot(x1 - x0, y1 - y0), steps = Math.max(1, Math.ceil(dist / (R * .4)));
   let hit = 0;
   for (let i = 1; i <= steps; i++) {
     const x = x0 + (x1 - x0) * i / steps, y = y0 + (y1 - y0) * i / steps;
-    for (let b = 0; b < 9; b++) {
-      const a = Math.random() * 6.28, d = Math.sqrt(Math.random()) * R, bx = x + Math.cos(a) * d, by = y + Math.sin(a) * d, br = 3 + Math.random() * R * .28;
-      fx.fillStyle = 'rgba(255,255,255,.92)'; fx.beginPath(); fx.arc(bx, by, br, 0, 7); fx.fill();
-      fx.strokeStyle = 'rgba(160,190,215,.7)'; fx.lineWidth = 1.5; fx.stroke();
-      fx.fillStyle = 'rgba(200,225,245,.8)'; fx.beginPath(); fx.arc(bx - br * .35, by - br * .35, br * .25, 0, 7); fx.fill();
+    for (let b = 0; b < 6; b++) {
+      const a = Math.random() * 6.28, d = Math.sqrt(Math.random()) * R * .8, bx = x + Math.cos(a) * d, by = y + Math.sin(a) * d, br = R * (.3 + Math.random() * .35);
+      const g = fx.createRadialGradient(bx, by, 0, bx, by, br); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.6, 'rgba(255,255,255,.9)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+      fx.fillStyle = g; fx.beginPath(); fx.arc(bx, by, br, 0, 7); fx.fill();
     }
-    if (x >= 0 && y >= 0 && x < S && y < S && sd.mask.getContext('2d').getImageData(x | 0, y | 0, 1, 1).data[3] > 100) hit++;
+    if (onObj(sd, x, y)) hit++;
   }
   clip(sd.foam, sd.mask);
   return hit;
@@ -808,11 +848,20 @@ function scrub(x0, y0, x1, y1) {
     if (t.eff.foam && (sl.foam || 0) > 0) { const h = erase(sd.foam, x0, y0, x1, y1, R, Math.min(1, t.eff.foam * mult)); if (h) { topHit = 'water'; hit += h; } }
     for (const k of LAYERS.slice().reverse()) if (t.eff[k] && (sl[k] || 0) > 0) { const h = erase(sd.L[k], x0, y0, x1, y1, R * (nearDone(inst.cur, k) ? 1.2 : 1), Math.min(1, t.eff[k] * mult * (nearDone(inst.cur, k) ? 1.5 : 1))); if (h && !topHit) topHit = k; hit += h; }
   }
-  const water = tool === 'spray' || tool === 'karcher';
+  const water = tool === 'spray' || tool === 'orbital';
+  if (water) {
+    if (onObj(sd, x1, y1)) wetStamp(sd, x1, y1, R * 1.15, .75);
+    // jet : des gouttelettes partent de la buse vers le doigt
+    for (let i = 0; i < 5; i++) { const sx = x1 + 70 + Math.random() * 20, sy = y1 - 70 - Math.random() * 20, tx = x1 + (Math.random() - .5) * R * 1.4, ty = y1 + (Math.random() - .5) * R * 1.4, T = .12 + Math.random() * .08;
+      parts.push({ x: sx, y: sy, vx: (tx - sx) / T, vy: (ty - sy) / T, l: T * 1.4, lr: 1 / (T * 1.4), r: 1.2 + Math.random() * 1.6, g: 0, drop: true }); }
+    // coulures qui descendent le long de l'objet
+    if (onObj(sd, x1, y1) && Math.random() < .3) parts.push({ x: x1 + (Math.random() - .5) * R, y: y1 + R * .4, vx: 0, vy: 30 + Math.random() * 40, l: 3, lr: .35, r: 2.6 + Math.random() * 2.2, g: 40, drip: true, sd, foamy: topHit === 'water' });
+  }
   if (hit && topHit !== 'foam' && Math.random() < .14) parts.push({ x: x1 + (Math.random() - .5) * R * 1.4, y: y1 + (Math.random() - .5) * R * 1.4, vx: 0, vy: -10, l: .7, r: 7 + Math.random() * 6, c: '#fff', g: 0, star: true });
   if (hit && Math.random() < .9) {
     const n = Math.min(water ? 10 : 6, 1 + hit);
     for (let i = 0; i < n; i++) {
+      if (water) { parts.push({ x: x1 + (Math.random() - .5) * R, y: y1 + (Math.random() - .5) * R, vx: (Math.random() - .5) * 220, vy: -Math.random() * 160 - 30, l: .7, lr: 1.4, r: 1 + Math.random() * 2, g: 700, drop: true }); continue; }
       if (topHit === 'foam') { parts.push({ x: x1 + (Math.random() - .5) * R * 1.6, y: y1 + (Math.random() - .5) * R * 1.6, vx: (Math.random() - .5) * 40, vy: -20 - Math.random() * 40, l: .8, r: 2 + Math.random() * 4, c: '#ffffff', g: -20, ring: true }); continue; }
       if (topHit === 'dust') { parts.push({ x: x1 + (Math.random() - .5) * R, y: y1 + (Math.random() - .5) * R, vx: (x1 - x0) * 4 + (Math.random() - .5) * 120, vy: -Math.random() * 80, l: 1.4, r: 6 + Math.random() * 10, c: 'rgba(210,204,192,.5)', g: -30, puff: true }); continue; }
       parts.push({
@@ -865,7 +914,9 @@ function frame(now) {
   if (inst && st.job && foamT > .12) {
     foamT = 0; let any = false;
     inst.sides.forEach((sd, si) => {
+      if (sd.wet && sd.wetOn > 0) { sd.wetOn -= .12; const w = sd.wet.getContext('2d'); w.globalCompositeOperation = 'destination-out'; w.fillStyle = 'rgba(0,0,0,.05)'; w.fillRect(0, 0, S, S); w.globalCompositeOperation = 'source-over'; if (sd.wetOn <= 0) w.clearRect(0, 0, S, S); }
       if ((sideLeft[si].foam || 0) < .005) return;
+      if (si === inst.cur) for (let n = 0; n < 3; n++) { const px = Math.random() * S, py = Math.random() * S; if (sd.foam.getContext('2d').getImageData(px | 0, py | 0, 1, 1).data[3] > 150) parts.push({ x: px, y: py, vx: 0, vy: -8, l: .5, r: 1.5 + Math.random() * 3, c: '#ffffff', g: 0, ring: true }); }
       for (const [k, a] of [['grease', .09], ['dirt', .03]]) { if (!(sideLeft[si][k] > 0)) continue; const x = sd.L[k].getContext('2d'); x.globalCompositeOperation = 'destination-out'; x.globalAlpha = a; x.drawImage(sd.foam, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; any = true; }
     });
     if (any && !down && now - lastMeasure > 500) { lastMeasure = now; measure(); }
@@ -879,7 +930,7 @@ function frame(now) {
     ctx.fillStyle = 'rgba(80,60,40,.18)'; ctx.beginPath(); ctx.ellipse(S / 2, 470, 200 * sx, 18, 0, 0, 7); ctx.fill();
     ctx.translate(S / 2, 0); ctx.scale(sx, 1); ctx.translate(-S / 2, 0);
     const sd = side();
-    const hdI = inst.o.hd && (inst.cur ? inst.o.imgB : inst.o.imgF); if (hdI && hdI.complete) ctx.drawImage(hdI, 0, 0, S, S); else ctx.drawImage(sd.clean, 0, 0); for (const k of LAYERS) ctx.drawImage(sd.L[k], 0, 0); ctx.drawImage(sd.foam, 0, 0);
+    const hdI = inst.o.hd && (inst.cur ? inst.o.imgB : inst.o.imgF); if (hdI && hdI.complete) ctx.drawImage(hdI, 0, 0, S, S); else ctx.drawImage(sd.clean, 0, 0); for (const k of LAYERS) ctx.drawImage(sd.L[k], 0, 0); drawWet(sd, now / 1000); if ((sideLeft[inst.cur].foam || 0) > .002 || tool === 'foam') drawFoam(sd, now / 1000);
     // passé 80 % : les dernières traces brillent pour qu'on les repère
     if (!finishing && flip < 0) { const pulse = .55 + .45 * Math.sin(now / 180); for (const k of LAYERS) if (nearDone(inst.cur, k)) {
       hlx.globalCompositeOperation = 'copy'; hlx.drawImage(sd.L[k], 0, 0); hlx.globalCompositeOperation = 'source-over'; for (let r = 0; r < 4; r++) hlx.drawImage(hlC, 0, 0); hlx.globalCompositeOperation = 'source-in'; hlx.fillStyle = `rgba(255,214,90,${.55 + .35 * pulse})`; hlx.fillRect(0, 0, S, S);
@@ -892,7 +943,15 @@ function frame(now) {
       if (shine > 1.6) shine = -1;
     }
     for (const p of parts) {
-      p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.l -= dt * (p.spark ? 2.5 : p.conf ? .9 : p.txt ? .7 : 1.4); ctx.globalAlpha = Math.max(0, Math.min(1, p.l));
+      p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.l -= dt * (p.lr || (p.spark ? 2.5 : p.conf ? .9 : p.txt ? .7 : 1.4)); ctx.globalAlpha = Math.max(0, Math.min(1, p.l));
+      if (p.drip) {
+        if (!onObj(p.sd, p.x, p.y)) { p.l = 0; continue; }
+        p.vy = Math.min(p.vy, 90); p.x += Math.sin(p.y * .08) * .3; wetStamp(p.sd, p.x, p.y, p.r * 1.4, .22);
+        ctx.globalAlpha = Math.min(1, p.l); ctx.fillStyle = p.foamy ? 'rgba(250,252,255,.95)' : 'rgba(200,226,245,.75)'; ctx.strokeStyle = 'rgba(40,70,100,.35)'; ctx.lineWidth = .8;
+        ctx.beginPath(); ctx.ellipse(p.x, p.y, p.r, p.r * 1.5, 0, 0, 7); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = 'rgba(255,255,255,.95)'; ctx.beginPath(); ctx.arc(p.x - p.r * .35, p.y - p.r * .5, p.r * .35, 0, 7); ctx.fill(); continue;
+      }
+      if (p.drop) { ctx.fillStyle = 'rgba(215,236,250,.85)'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(p.x - p.r * .35, p.y - p.r * .35, p.r * .4, 0, 7); ctx.fill(); continue; }
       if (p.star) { const k = Math.sin(Math.min(1, p.l / .7) * Math.PI) * p.r; ctx.fillStyle = p.c; ctx.beginPath(); ctx.moveTo(p.x, p.y - k); ctx.quadraticCurveTo(p.x, p.y, p.x + k, p.y); ctx.quadraticCurveTo(p.x, p.y, p.x, p.y + k); ctx.quadraticCurveTo(p.x, p.y, p.x - k, p.y); ctx.quadraticCurveTo(p.x, p.y, p.x, p.y - k); ctx.fill(); }
       else if (p.txt) { ctx.save(); ctx.globalAlpha = Math.min(1, p.l * 1.5); ctx.translate(p.x, p.y); ctx.scale(1 / vw.z, 1 / vw.z); ctx.font = '800 34px Nunito, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 7; ctx.strokeStyle = '#2b3a34'; ctx.strokeText(p.txt, 0, 0); ctx.fillStyle = p.c; ctx.fillText(p.txt, 0, 0); ctx.restore(); }
       else if (p.conf) { p.vx *= .985; p.a += p.va * dt; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.scale(1, Math.abs(Math.sin(p.a * 1.7)) + .2); ctx.fillStyle = p.c; ctx.fillRect(-p.r, -p.r * .6, p.r * 2, p.r * 1.2); ctx.restore(); }
